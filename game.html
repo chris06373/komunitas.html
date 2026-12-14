@@ -312,20 +312,17 @@
       z-index: 3;
     }
 
-    /* Tembok solid: tidak bisa dilewati */
     .tile.wall {
       background: #0f172a;
       border: 1px solid #334155;
       box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.12);
     }
 
-    /* Lantai terbuka biasa */
     .tile.floor {
       background: #e2e8f0;
       color: #0f172a;
     }
 
-    /* Jalan buntu: lantai terbuka dengan hanya 1 jalur keluar/masuk */
     .tile.dead-end {
       background: #fef3c7;
       color: #92400e;
@@ -605,7 +602,7 @@
           </button>
 
           <div class="key-legend">
-            <div>🐍 <span>4 Ular Mengejar (-25)</span></div>
+            <div>🐍 <span>1 Ular (-25 Energi)</span></div>
             <div>🛑 <span>Jalan Buntu (1 Jalur)</span></div>
             <div>🧱 <span>Tembok (Penghalang)</span></div>
             <div>🎁 <span>Kado + Motivasi</span></div>
@@ -623,7 +620,7 @@
       </div>
 
       <div class="status-bar">
-        <span id="eventLog">4 ular mengejar real-time (-25 energi). Waspadai jalan buntu!</span>
+        <span id="eventLog">1 ular mengejar sesuai tingkat kesulitan (-25 energi).</span>
         <button class="ghost-btn" id="restartBtn" type="button">Acak Ulang Level</button>
       </div>
     </section>
@@ -644,9 +641,33 @@
 
   <script>
     const HUB_KEY = 'komunitas_hub_state_v1';
-    const SNAKE_COUNT = 4;
+    const SNAKE_COUNT = 1;
     const SNAKE_DAMAGE = 25;
-    const SNAKE_TICK_MS = 650;
+
+    // Model AI ular berbeda tiap tingkatan:
+    // - easy: gerak lebih lambat, 45% kesempatan langkah acak (tidak selalu mengejar)
+    // - medium: gerak sedang, 80% mengejar dengan jarak Manhattan
+    // - hard: gerak cepat, mengejar dengan jalur terpendek BFS (100% taktis)
+    const SNAKE_AI_MODELS = {
+      easy: {
+        tickMs: 900,
+        chaseChance: 0.55,
+        mode: 'greedy',
+        label: 'Patroli Ragu'
+      },
+      medium: {
+        tickMs: 600,
+        chaseChance: 0.85,
+        mode: 'greedy',
+        label: 'Pengejar Stabil'
+      },
+      hard: {
+        tickMs: 420,
+        chaseChance: 1.0,
+        mode: 'bfs',
+        label: 'Pemburu Taktis BFS'
+      }
+    };
 
     const DIFF_SPECS = [
       { id: 'easy', label: '🌱 Mudah', gridStart: 9, crewStart: 2, stepsStart: 36, hazardFactor: 0.7, braid: 0.45 },
@@ -815,6 +836,10 @@
     let lastQuoteIndex = -1;
     let snakeLoopId = null;
 
+    function getSnakeModel(diffId) {
+      return SNAKE_AI_MODELS[diffId] || SNAKE_AI_MODELS.easy;
+    }
+
     function stopSnakeLoop() {
       if (snakeLoopId !== null) {
         clearInterval(snakeLoopId);
@@ -824,6 +849,7 @@
 
     function startSnakeLoop() {
       stopSnakeLoop();
+      const model = getSnakeModel(st.stage && st.stage.diffId);
       snakeLoopId = setInterval(() => {
         if (!st.ended && document.getElementById('playPane').classList.contains('active')) {
           moveSnakesTowardPlayer();
@@ -832,7 +858,7 @@
           syncMetrics();
           evaluateOutcome();
         }
-      }, SNAKE_TICK_MS);
+      }, model.tickMs);
     }
 
     function pickRandomQuote() {
@@ -904,7 +930,6 @@
           for (const [dx, dy] of dirs) {
             if (cells[y + dy][x + dx] === 0) openNeighbors += 1;
           }
-          // Hanya 1 tetangga lantai terbuka = jalan buntu murni
           if (openNeighbors === 1) {
             deadEnds.add(`${x},${y}`);
           }
@@ -985,48 +1010,96 @@
       };
     }
 
-    function spawnSnakes(freeTiles, startX, startY) {
-      const snakes = [];
+    function spawnSnake(freeTiles, startX, startY) {
       const farTiles = freeTiles.filter(pt => Math.abs(pt.x - startX) + Math.abs(pt.y - startY) >= 4);
       const pool = farTiles.length >= SNAKE_COUNT ? farTiles : freeTiles;
-
-      for (let i = 0; i < Math.min(SNAKE_COUNT, pool.length); i++) {
-        snakes.push({
-          id: i + 1,
-          x: pool[i].x,
-          y: pool[i].y,
-          hitCooldown: 0
-        });
-      }
-      return snakes;
+      const chosen = pool[0] || { x: startX, y: startY };
+      return [{
+        id: 1,
+        x: chosen.x,
+        y: chosen.y,
+        hitCooldown: 0
+      }];
     }
 
-    function getNextChaseStep(snake, targetX, targetY, cells, occupiedCoords) {
-      const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+    function getBfsNextStep(startX, startY, targetX, targetY, cells) {
+      if (startX === targetX && startY === targetY) return null;
       const dim = cells.length;
-      const currentDist = Math.abs(targetX - snake.x) + Math.abs(targetY - snake.y);
-      let bestMove = null;
-      let bestScore = Infinity;
+      const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+      const visited = Array.from({ length: dim }, () => Array(dim).fill(false));
+      const parent = Array.from({ length: dim }, () => Array(dim).fill(null));
+      const queue = [{ x: startX, y: startY }];
+      visited[startY][startX] = true;
 
-      for (let i = dirs.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [dirs[i], dirs[j]] = [dirs[j], dirs[i]];
-      }
+      while (queue.length > 0) {
+        const curr = queue.shift();
+        if (curr.x === targetX && curr.y === targetY) break;
 
-      for (const [dx, dy] of dirs) {
-        const nx = snake.x + dx;
-        const ny = snake.y + dy;
-        if (ny < 0 || ny >= dim || nx < 0 || nx >= dim) continue;
-        if (cells[ny][nx] === 1) continue;
-        if (occupiedCoords.has(`${nx},${ny}`)) continue;
-
-        const nextDist = Math.abs(targetX - nx) + Math.abs(targetY - ny);
-        const score = nextDist < currentDist ? nextDist - 1.5 : nextDist + 1.5;
-        if (score < bestScore) {
-          bestScore = score;
-          bestMove = { x: nx, y: ny };
+        for (const [dx, dy] of dirs) {
+          const nx = curr.x + dx;
+          const ny = curr.y + dy;
+          if (ny < 0 || ny >= dim || nx < 0 || nx >= dim) continue;
+          if (visited[ny][nx] || cells[ny][nx] === 1) continue;
+          visited[ny][nx] = true;
+          parent[ny][nx] = curr;
+          queue.push({ x: nx, y: ny });
         }
       }
+
+      if (!visited[targetY][targetX]) return null;
+
+      let step = { x: targetX, y: targetY };
+      while (parent[step.y][step.x] && !(parent[step.y][step.x].x === startX && parent[step.y][step.x].y === startY)) {
+        step = parent[step.y][step.x];
+      }
+      return step;
+    }
+
+    function getValidNeighbors(x, y, cells) {
+      const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+      const dim = cells.length;
+      const valid = [];
+      for (const [dx, dy] of dirs) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (ny >= 0 && ny < dim && nx >= 0 && nx < dim && cells[ny][nx] === 0) {
+          valid.push({ x: nx, y: ny });
+        }
+      }
+      return valid;
+    }
+
+    function getNextSnakeMoveByModel(snake, targetX, targetY, cells, diffId) {
+      const model = getSnakeModel(diffId);
+      const neighbors = getValidNeighbors(snake.x, snake.y, cells);
+      if (neighbors.length === 0) return null;
+
+      const shouldChase = Math.random() < model.chaseChance;
+
+      if (!shouldChase) {
+        return neighbors[Math.floor(Math.random() * neighbors.length)];
+      }
+
+      if (model.mode === 'bfs') {
+        const bfsStep = getBfsNextStep(snake.x, snake.y, targetX, targetY, cells);
+        if (bfsStep) return bfsStep;
+      }
+
+      // Greedy Manhattan untuk mode easy/medium
+      const currentDist = Math.abs(targetX - snake.x) + Math.abs(targetY - snake.y);
+      let bestMove = neighbors[0];
+      let bestScore = Infinity;
+
+      for (const n of neighbors) {
+        const nextDist = Math.abs(targetX - n.x) + Math.abs(targetY - n.y);
+        const jitter = Math.random() * 0.4;
+        const score = (nextDist < currentDist ? nextDist - 1.2 : nextDist + 1.2) + jitter;
+        if (score < bestScore) {
+          bestScore = score;
+          bestMove = n;
+        }
+      }
+
       return bestMove;
     }
 
@@ -1036,37 +1109,29 @@
       st.hazardsHit += 1;
       st.energy = Math.max(0, st.energy - SNAKE_DAMAGE);
       SynthAudio.hazard(st.stage.levelNum, st.stage.diffId);
-      popupNotice(`🐍 Ketemu Ular #${snake.id}! -${SNAKE_DAMAGE} Energi`, '#dc2626');
+      popupNotice(`🐍 Ketemu Ular! -${SNAKE_DAMAGE} Energi`, '#dc2626');
       document.getElementById('eventLog').textContent =
-        `Ular #${snake.id} menyerang! Energi berkurang ${SNAKE_DAMAGE} poin.`;
+        `Ular menyerang! Energi berkurang ${SNAKE_DAMAGE} poin.`;
     }
 
     function moveSnakesTowardPlayer() {
-      if (st.ended || !Array.isArray(st.snakes)) return;
-      const cells = st.stage.cells;
-      const occupied = new Set(st.snakes.map(s => `${s.x},${s.y}`));
+      if (st.ended || !Array.isArray(st.snakes) || st.snakes.length === 0) return;
+      const snake = st.snakes[0];
+      if (snake.hitCooldown > 0) snake.hitCooldown -= 1;
 
-      for (const snake of st.snakes) {
-        if (snake.hitCooldown > 0) snake.hitCooldown -= 1;
+      if (snake.x === st.px && snake.y === st.py) {
+        applySnakeDamage(snake);
+        return;
+      }
 
-        if (snake.x === st.px && snake.y === st.py) {
-          applySnakeDamage(snake);
-          if (st.ended) return;
-          continue;
-        }
+      const next = getNextSnakeMoveByModel(snake, st.px, st.py, st.stage.cells, st.stage.diffId);
+      if (next) {
+        snake.x = next.x;
+        snake.y = next.y;
+      }
 
-        occupied.delete(`${snake.x},${snake.y}`);
-        const next = getNextChaseStep(snake, st.px, st.py, cells, occupied);
-        if (next) {
-          snake.x = next.x;
-          snake.y = next.y;
-        }
-        occupied.add(`${snake.x},${snake.y}`);
-
-        if (snake.x === st.px && snake.y === st.py) {
-          applySnakeDamage(snake);
-          if (st.ended) return;
-        }
+      if (snake.x === st.px && snake.y === st.py) {
+        applySnakeDamage(snake);
       }
     }
 
@@ -1137,7 +1202,8 @@
         entities[`${pt.x},${pt.y}`] = { kind: 'hazard', variant: i % 2 === 0 ? 'fire' : 'mud', passable: true };
       }
 
-      const snakes = spawnSnakes(freeTiles.slice(ptr), stage.origin.x, stage.origin.y);
+      const snakes = spawnSnake(freeTiles.slice(ptr), stage.origin.x, stage.origin.y);
+      const model = getSnakeModel(stage.diffId);
       const leader = hub.profile;
 
       st = {
@@ -1170,7 +1236,8 @@
       syncFogButton();
       document.getElementById('quoteNotif').classList.remove('visible');
       document.getElementById('stageTag').textContent = `${stage.diffLabel} • Lv.${levelNum} (${dim}×${dim})`;
-      document.getElementById('eventLog').textContent = '4 ular mengejar real-time (-25 energi). Waspadai jalan buntu!';
+      document.getElementById('eventLog').textContent =
+        `Model ular: ${model.label} (${model.tickMs}ms, -${SNAKE_DAMAGE} energi).`;
       syncQuest();
       syncRadarButton();
       drawBoard();
