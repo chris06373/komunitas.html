@@ -291,11 +291,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1rem;
+      font-size: 0.95rem;
       user-select: none;
     }
 
-    /* Kabut Misteri menutup peta sekitar di luar area terdekat */
     .tile.fog {
       background: #090d16 !important;
       color: transparent !important;
@@ -313,13 +312,25 @@
       z-index: 3;
     }
 
+    /* Tembok solid: tidak bisa dilewati */
     .tile.wall {
-      background: #1e293b;
+      background: #0f172a;
+      border: 1px solid #334155;
+      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.12);
     }
 
+    /* Lantai terbuka biasa */
     .tile.floor {
       background: #e2e8f0;
       color: #0f172a;
+    }
+
+    /* Jalan buntu: lantai terbuka dengan hanya 1 jalur keluar/masuk */
+    .tile.dead-end {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1.5px dashed #d97706;
+      box-shadow: inset 0 0 6px rgba(217, 119, 6, 0.22);
     }
 
     .tile.gate-locked {
@@ -402,7 +413,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px;
-      font-size: 0.77rem;
+      font-size: 0.76rem;
       color: #cbd5e1;
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -435,7 +446,6 @@
     .pad-keys .k-down { grid-column: 2; grid-row: 2; }
     .pad-keys .k-right { grid-column: 3; grid-row: 2; }
 
-    /* Tombol arah & kontrol sentuh di layar HP */
     .pad-keys,
     .pad-keys button,
     .radar-action,
@@ -595,12 +605,12 @@
           </button>
 
           <div class="key-legend">
-            <div>🙋 <span>Anggota Berperan</span></div>
+            <div>🐍 <span>4 Ular Mengejar (-25)</span></div>
+            <div>🛑 <span>Jalan Buntu (1 Jalur)</span></div>
+            <div>🧱 <span>Tembok (Penghalang)</span></div>
             <div>🎁 <span>Kado + Motivasi</span></div>
             <div>🔥 <span>Api (-25 Energi)</span></div>
-            <div>🕳️ <span>Lubang Lumpur (-15 Energi)</span></div>
-            <div>🚪 <span>Pintu Markas</span></div>
-            <div>👆 <span>Geser / Tap / WASD</span></div>
+            <div>🕳️ <span>Lubang Lumpur (-15)</span></div>
           </div>
 
           <div class="pad-keys">
@@ -613,7 +623,7 @@
       </div>
 
       <div class="status-bar">
-        <span id="eventLog">Semua jalur terbuka acak; api (-25 energi) & lubang lumpur (-15 energi) bisa dilalui.</span>
+        <span id="eventLog">4 ular mengejar real-time (-25 energi). Waspadai jalan buntu!</span>
         <button class="ghost-btn" id="restartBtn" type="button">Acak Ulang Level</button>
       </div>
     </section>
@@ -634,11 +644,14 @@
 
   <script>
     const HUB_KEY = 'komunitas_hub_state_v1';
+    const SNAKE_COUNT = 4;
+    const SNAKE_DAMAGE = 25;
+    const SNAKE_TICK_MS = 650;
 
     const DIFF_SPECS = [
-      { id: 'easy', label: '🌱 Mudah', gridStart: 9, crewStart: 2, stepsStart: 36, hazardFactor: 0.7, braid: 0.55 },
-      { id: 'medium', label: '🔥 Agak Sulit', gridStart: 11, crewStart: 3, stepsStart: 50, hazardFactor: 1.0, braid: 0.45 },
-      { id: 'hard', label: '⚡ Sulit', gridStart: 13, crewStart: 4, stepsStart: 68, hazardFactor: 1.35, braid: 0.36 }
+      { id: 'easy', label: '🌱 Mudah', gridStart: 9, crewStart: 2, stepsStart: 36, hazardFactor: 0.7, braid: 0.45 },
+      { id: 'medium', label: '🔥 Agak Sulit', gridStart: 11, crewStart: 3, stepsStart: 50, hazardFactor: 1.0, braid: 0.35 },
+      { id: 'hard', label: '⚡ Sulit', gridStart: 13, crewStart: 4, stepsStart: 68, hazardFactor: 1.35, braid: 0.25 }
     ];
 
     const MOTIVATION_QUOTES = [
@@ -654,49 +667,25 @@
     ];
 
     const ALLY_POOL = [
-      {
-        name: 'Budi', color: '#3b82f6', hair: 'short',
-        perk: 'Logistik (+5 Lkh)',
-        grant: (st) => { st.steps += 5; return 'Logistik: +5 langkah'; }
-      },
-      {
-        name: 'Siti', color: '#ec4899', hair: 'glasses',
-        perk: 'Konselor (+15% En)',
-        grant: (st) => { st.energy = Math.min(100, st.energy + 15); return 'Konselor: +15% energi'; }
-      },
-      {
-        name: 'Raka', color: '#f59e0b', hair: 'cap',
-        perk: 'Kurator (+80 Poin)',
-        grant: (st) => { st.score += 80; return 'Kurator: +80 poin'; }
-      },
-      {
-        name: 'Ayu', color: '#8b5cf6', hair: 'curly',
-        perk: 'Radar (-2 CD)',
-        grant: (st) => { st.cooldown = Math.max(0, st.cooldown - 2); return 'Koordinator: cooldown radar -2'; }
-      },
-      {
-        name: 'Dina', color: '#14b8a6', hair: 'short',
-        perk: 'Navigator (+6 Lkh)',
-        grant: (st) => { st.steps += 6; return 'Navigator: +6 langkah'; }
-      },
-      {
-        name: 'Fajar', color: '#ef4444', hair: 'glasses',
-        perk: 'Mediator (+20% En)',
-        grant: (st) => { st.energy = Math.min(100, st.energy + 20); return 'Mediator: +20% energi'; }
-      }
+      { name: 'Budi', color: '#3b82f6', hair: 'short', perk: 'Logistik (+5 Lkh)', grant: (st) => { st.steps += 5; return 'Logistik: +5 langkah'; } },
+      { name: 'Siti', color: '#ec4899', hair: 'glasses', perk: 'Konselor (+15% En)', grant: (st) => { st.energy = Math.min(100, st.energy + 15); return 'Konselor: +15% energi'; } },
+      { name: 'Raka', color: '#f59e0b', hair: 'cap', perk: 'Kurator (+80 Poin)', grant: (st) => { st.score += 80; return 'Kurator: +80 poin'; } },
+      { name: 'Ayu', color: '#8b5cf6', hair: 'curly', perk: 'Radar (-2 CD)', grant: (st) => { st.cooldown = Math.max(0, st.cooldown - 2); return 'Koordinator: cooldown radar -2'; } },
+      { name: 'Dina', color: '#14b8a6', hair: 'short', perk: 'Navigator (+6 Lkh)', grant: (st) => { st.steps += 6; return 'Navigator: +6 langkah'; } },
+      { name: 'Fajar', color: '#ef4444', hair: 'glasses', perk: 'Mediator (+20% En)', grant: (st) => { st.energy = Math.min(100, st.energy + 20); return 'Mediator: +20% energi'; } }
     ];
 
     const LEVEL_QUESTS = [
       { text: 'Ajak seluruh calon anggota di level ini', pass: (st) => st.party.length >= st.goalParty },
       { text: 'Ambil minimal 2 kotak hadiah 🎁', pass: (st) => st.giftsTaken >= 2 },
-      { text: 'Selesaikan tanpa terkena jebakan apa pun', pass: (st) => st.hazardsHit === 0 },
+      { text: 'Selesaikan tanpa terkena jebakan/ular', pass: (st) => st.hazardsHit === 0 },
       { text: 'Aktifkan Radar Komunitas minimal 1 kali', pass: (st) => st.radarsFired >= 1 },
       { text: 'Pertahankan energi tim minimal 80%', pass: (st) => st.energy >= 80 },
       { text: 'Kumpulkan minimal 250 poin', pass: (st) => st.score >= 250 },
       { text: 'Capai pintu markas dengan sisa ≥ 10 langkah', pass: (st) => st.steps >= 10 },
       { text: 'Ambil minimal 3 kotak hadiah 🎁', pass: (st) => st.giftsTaken >= 3 },
       { text: 'Capai pintu markas dengan energi ≥ 90%', pass: (st) => st.energy >= 90 },
-      { text: 'Ajak semua anggota, ≥ 2 hadiah, & ≤ 1 jebakan', pass: (st) => st.party.length >= st.goalParty && st.giftsTaken >= 2 && st.hazardsHit <= 1 }
+      { text: 'Ajak semua anggota, ≥ 2 hadiah, & ≤ 1 serangan', pass: (st) => st.party.length >= st.goalParty && st.giftsTaken >= 2 && st.hazardsHit <= 1 }
     ];
 
     const SynthAudio = (() => {
@@ -739,9 +728,7 @@
       return {
         setActive(v) { active = v; },
         isActive() { return active; },
-        footstep(lvl, diff) {
-          playNote(260 * scaleForStage(lvl, diff), 0.04, 'triangle', 0, 0.04);
-        },
+        footstep(lvl, diff) { playNote(260 * scaleForStage(lvl, diff), 0.04, 'triangle', 0, 0.04); },
         fogPulse(lvl, diff) {
           const s = scaleForStage(lvl, diff);
           playNote(195 * s, 0.14, 'sine', 0, 0.065);
@@ -826,13 +813,32 @@
 
     let latestQuote = null;
     let lastQuoteIndex = -1;
+    let snakeLoopId = null;
+
+    function stopSnakeLoop() {
+      if (snakeLoopId !== null) {
+        clearInterval(snakeLoopId);
+        snakeLoopId = null;
+      }
+    }
+
+    function startSnakeLoop() {
+      stopSnakeLoop();
+      snakeLoopId = setInterval(() => {
+        if (!st.ended && document.getElementById('playPane').classList.contains('active')) {
+          moveSnakesTowardPlayer();
+          syncQuest();
+          drawBoard();
+          syncMetrics();
+          evaluateOutcome();
+        }
+      }, SNAKE_TICK_MS);
+    }
 
     function pickRandomQuote() {
       if (MOTIVATION_QUOTES.length === 1) return MOTIVATION_QUOTES[0];
       let idx = Math.floor(Math.random() * MOTIVATION_QUOTES.length);
-      if (idx === lastQuoteIndex) {
-        idx = (idx + 1) % MOTIVATION_QUOTES.length;
-      }
+      if (idx === lastQuoteIndex) idx = (idx + 1) % MOTIVATION_QUOTES.length;
       lastQuoteIndex = idx;
       return MOTIVATION_QUOTES[idx];
     }
@@ -849,10 +855,7 @@
       const payload = `Motivasi (${latestQuote.theme}): "${latestQuote.text}" — Labirin Komunitas`;
       if (navigator.share) {
         try {
-          await navigator.share({
-            title: `Motivasi ${latestQuote.theme}`,
-            text: payload
-          });
+          await navigator.share({ title: `Motivasi ${latestQuote.theme}`, text: payload });
           popupNotice('📤 Motivasi berhasil dibagikan!', '#0284c7');
           return;
         } catch (err) {
@@ -887,6 +890,27 @@
           ${top}${crown}
         </svg>
       `;
+    }
+
+    function computeDeadEnds(cells) {
+      const dim = cells.length;
+      const deadEnds = new Set();
+      const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+
+      for (let y = 1; y < dim - 1; y++) {
+        for (let x = 1; x < dim - 1; x++) {
+          if (cells[y][x] !== 0) continue;
+          let openNeighbors = 0;
+          for (const [dx, dy] of dirs) {
+            if (cells[y + dy][x + dx] === 0) openNeighbors += 1;
+          }
+          // Hanya 1 tetangga lantai terbuka = jalan buntu murni
+          if (openNeighbors === 1) {
+            deadEnds.add(`${x},${y}`);
+          }
+        }
+      }
+      return deadEnds;
     }
 
     function buildOpenRandomMaze(desiredSize, extraLoopChance) {
@@ -926,13 +950,15 @@
 
       const mid = Math.floor(n / 2);
       for (let i = 1; i < n - 1; i++) {
-        if (Math.random() < 0.75) cells[mid][i] = 0;
-        if (Math.random() < 0.75) cells[i][mid] = 0;
+        if (Math.random() < 0.55) cells[mid][i] = 0;
+        if (Math.random() < 0.55) cells[i][mid] = 0;
       }
 
       cells[1][1] = 0;
       cells[n - 2][n - 2] = 0;
-      return { cells, origin: { x: 1, y: 1 }, goal: { x: n - 2, y: n - 2 } };
+      const deadEnds = computeDeadEnds(cells);
+
+      return { cells, deadEnds, origin: { x: 1, y: 1 }, goal: { x: n - 2, y: n - 2 } };
     }
 
     function createStageSpec(diffId, levelNum) {
@@ -959,11 +985,101 @@
       };
     }
 
+    function spawnSnakes(freeTiles, startX, startY) {
+      const snakes = [];
+      const farTiles = freeTiles.filter(pt => Math.abs(pt.x - startX) + Math.abs(pt.y - startY) >= 4);
+      const pool = farTiles.length >= SNAKE_COUNT ? farTiles : freeTiles;
+
+      for (let i = 0; i < Math.min(SNAKE_COUNT, pool.length); i++) {
+        snakes.push({
+          id: i + 1,
+          x: pool[i].x,
+          y: pool[i].y,
+          hitCooldown: 0
+        });
+      }
+      return snakes;
+    }
+
+    function getNextChaseStep(snake, targetX, targetY, cells, occupiedCoords) {
+      const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+      const dim = cells.length;
+      const currentDist = Math.abs(targetX - snake.x) + Math.abs(targetY - snake.y);
+      let bestMove = null;
+      let bestScore = Infinity;
+
+      for (let i = dirs.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [dirs[i], dirs[j]] = [dirs[j], dirs[i]];
+      }
+
+      for (const [dx, dy] of dirs) {
+        const nx = snake.x + dx;
+        const ny = snake.y + dy;
+        if (ny < 0 || ny >= dim || nx < 0 || nx >= dim) continue;
+        if (cells[ny][nx] === 1) continue;
+        if (occupiedCoords.has(`${nx},${ny}`)) continue;
+
+        const nextDist = Math.abs(targetX - nx) + Math.abs(targetY - ny);
+        const score = nextDist < currentDist ? nextDist - 1.5 : nextDist + 1.5;
+        if (score < bestScore) {
+          bestScore = score;
+          bestMove = { x: nx, y: ny };
+        }
+      }
+      return bestMove;
+    }
+
+    function applySnakeDamage(snake) {
+      if (st.ended || snake.hitCooldown > 0) return;
+      snake.hitCooldown = 2;
+      st.hazardsHit += 1;
+      st.energy = Math.max(0, st.energy - SNAKE_DAMAGE);
+      SynthAudio.hazard(st.stage.levelNum, st.stage.diffId);
+      popupNotice(`🐍 Ketemu Ular #${snake.id}! -${SNAKE_DAMAGE} Energi`, '#dc2626');
+      document.getElementById('eventLog').textContent =
+        `Ular #${snake.id} menyerang! Energi berkurang ${SNAKE_DAMAGE} poin.`;
+    }
+
+    function moveSnakesTowardPlayer() {
+      if (st.ended || !Array.isArray(st.snakes)) return;
+      const cells = st.stage.cells;
+      const occupied = new Set(st.snakes.map(s => `${s.x},${s.y}`));
+
+      for (const snake of st.snakes) {
+        if (snake.hitCooldown > 0) snake.hitCooldown -= 1;
+
+        if (snake.x === st.px && snake.y === st.py) {
+          applySnakeDamage(snake);
+          if (st.ended) return;
+          continue;
+        }
+
+        occupied.delete(`${snake.x},${snake.y}`);
+        const next = getNextChaseStep(snake, st.px, st.py, cells, occupied);
+        if (next) {
+          snake.x = next.x;
+          snake.y = next.y;
+        }
+        occupied.add(`${snake.x},${snake.y}`);
+
+        if (snake.x === st.px && snake.y === st.py) {
+          applySnakeDamage(snake);
+          if (st.ended) return;
+        }
+      }
+    }
+
     let st = {};
 
     function setViewPane(id) {
       document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
       document.getElementById(id).classList.add('active');
+      if (id === 'playPane' && st && !st.ended) {
+        startSnakeLoop();
+      } else {
+        stopSnakeLoop();
+      }
     }
 
     function syncFogButton() {
@@ -980,6 +1096,7 @@
     }
 
     function initStage(diffId, levelNum) {
+      stopSnakeLoop();
       activeDiffId = diffId;
       activeLevelNum = levelNum;
       hub.diff = diffId;
@@ -1020,7 +1137,9 @@
         entities[`${pt.x},${pt.y}`] = { kind: 'hazard', variant: i % 2 === 0 ? 'fire' : 'mud', passable: true };
       }
 
+      const snakes = spawnSnakes(freeTiles.slice(ptr), stage.origin.x, stage.origin.y);
       const leader = hub.profile;
+
       st = {
         stage,
         px: stage.origin.x,
@@ -1029,6 +1148,7 @@
         steps: stage.budgetSteps + (leader.role === 'scout' ? 8 : 0),
         score: 0,
         entities,
+        snakes,
         party: [{
           name: leader.name,
           color: leader.color,
@@ -1050,7 +1170,7 @@
       syncFogButton();
       document.getElementById('quoteNotif').classList.remove('visible');
       document.getElementById('stageTag').textContent = `${stage.diffLabel} • Lv.${levelNum} (${dim}×${dim})`;
-      document.getElementById('eventLog').textContent = 'Semua jalur terbuka acak; api (-25 energi) & lubang lumpur (-15 energi) bisa dilalui.';
+      document.getElementById('eventLog').textContent = '4 ular mengejar real-time (-25 energi). Waspadai jalan buntu!';
       syncQuest();
       syncRadarButton();
       drawBoard();
@@ -1095,13 +1215,10 @@
 
       if (st.party.length < st.goalParty) {
         Object.entries(st.entities).forEach(([coord, obj]) => {
-          if (obj.kind === 'ally') {
-            st.pinged.add(coord);
-          }
+          if (obj.kind === 'ally') st.pinged.add(coord);
         });
       } else {
-        const goalCoord = `${st.stage.goal.x},${st.stage.goal.y}`;
-        st.pinged.add(goalCoord);
+        st.pinged.add(`${st.stage.goal.x},${st.stage.goal.y}`);
       }
 
       SynthAudio.scan(st.stage.levelNum, st.stage.diffId);
@@ -1115,6 +1232,7 @@
     function drawBoard() {
       const gridEl = document.getElementById('boardGrid');
       const cells = st.stage.cells;
+      const deadEnds = st.stage.deadEnds || new Set();
       const dim = cells.length;
       gridEl.style.gridTemplateColumns = `repeat(${dim}, 1fr)`;
       gridEl.innerHTML = '';
@@ -1127,9 +1245,16 @@
           const tile = document.createElement('div');
           const coord = `${x},${y}`;
           const visible = isCellVisible(x, y, coord);
-          tile.className = 'tile ' + (cells[y][x] === 1 ? 'wall' : 'floor');
+          const isWall = cells[y][x] === 1;
+          const isDeadEnd = !isWall && deadEnds.has(coord);
+
+          tile.className = 'tile ' + (isWall ? 'wall' : (isDeadEnd ? 'dead-end' : 'floor'));
           if (!visible) tile.classList.add('fog');
           if (st.pinged.has(coord)) tile.classList.add('ping');
+
+          if (isWall) {
+            tile.textContent = '🧱';
+          }
 
           if (x === st.stage.goal.x && y === st.stage.goal.y) {
             tile.classList.add(unlocked ? 'gate-open' : 'gate-locked');
@@ -1137,10 +1262,18 @@
           }
 
           const ent = st.entities[coord];
-          if (ent && !(x === st.px && y === st.py)) {
-            if (ent.kind === 'ally') tile.textContent = '🙋';
-            else if (ent.kind === 'gift') tile.textContent = '🎁';
-            else if (ent.kind === 'hazard') tile.textContent = ent.variant === 'fire' ? '🔥' : '🕳️';
+          const snakeHere = (st.snakes || []).some(s => s.x === x && s.y === y);
+
+          if (!(x === st.px && y === st.py)) {
+            if (snakeHere) {
+              tile.textContent = '🐍';
+            } else if (ent) {
+              if (ent.kind === 'ally') tile.textContent = '🙋';
+              else if (ent.kind === 'gift') tile.textContent = '🎁';
+              else if (ent.kind === 'hazard') tile.textContent = ent.variant === 'fire' ? '🔥' : '🕳️';
+            } else if (isDeadEnd && !(x === st.stage.goal.x && y === st.stage.goal.y)) {
+              tile.textContent = '🛑';
+            }
           }
 
           if (x === st.px && y === st.py) {
@@ -1204,12 +1337,13 @@
       const ent = st.entities[coord];
       const role = hub.profile.role;
 
+      if (st.stage.deadEnds && st.stage.deadEnds.has(coord)) {
+        popupNotice('🛑 Jalan buntu! Segera putar balik', '#b45309');
+      }
+
       if (!ent) {
-        if (st.fogActive) {
-          SynthAudio.fogPulse(st.stage.levelNum, st.stage.diffId);
-        } else {
-          SynthAudio.footstep(st.stage.levelNum, st.stage.diffId);
-        }
+        if (st.fogActive) SynthAudio.fogPulse(st.stage.levelNum, st.stage.diffId);
+        else SynthAudio.footstep(st.stage.levelNum, st.stage.diffId);
       } else if (ent.kind === 'ally') {
         delete st.entities[coord];
         const info = ent.ally.grant(st);
@@ -1256,6 +1390,10 @@
         SynthAudio.hazard(st.stage.levelNum, st.stage.diffId);
       }
 
+      const directSnake = (st.snakes || []).find(s => s.x === nx && s.y === ny);
+      if (directSnake) applySnakeDamage(directSnake);
+
+      moveSnakesTowardPlayer();
       syncQuest();
       drawBoard();
       syncMetrics();
@@ -1275,6 +1413,7 @@
 
       if (reachedGoal && unlocked) {
         st.ended = true;
+        stopSnakeLoop();
         const total = st.score + st.steps * 10 + st.energy;
         const priorBest = hub.records[st.stage.recordKey] || 0;
         if (total > priorBest) {
@@ -1297,6 +1436,7 @@
 
       if (st.energy <= 0 || st.steps <= 0) {
         st.ended = true;
+        stopSnakeLoop();
         SynthAudio.defeat(st.stage.levelNum, st.stage.diffId);
         presentSummary(
           false,
@@ -1379,7 +1519,6 @@
       if (key === 'arrowright' || key === 'd') { e.preventDefault(); stepHero(1, 0); }
     });
 
-    // Kontrol sentuh layar HP: geser (swipe) pada papan atau tap ubin sebelah karakter
     (() => {
       const boardFrame = document.getElementById('boardFrame');
       const boardGrid = document.getElementById('boardGrid');
@@ -1403,9 +1542,7 @@
         const t = e.touches[0];
         const dx = t.clientX - touchStartX;
         const dy = t.clientY - touchStartY;
-        if (Math.hypot(dx, dy) >= 8) {
-          touchMoved = true;
-        }
+        if (Math.hypot(dx, dy) >= 8) touchMoved = true;
         if (e.cancelable) e.preventDefault();
       }, { passive: false });
 
@@ -1420,11 +1557,8 @@
         const absY = Math.abs(dy);
 
         if (touchMoved && Math.max(absX, absY) >= SWIPE_THRESHOLD) {
-          if (absX > absY) {
-            stepHero(dx > 0 ? 1 : -1, 0);
-          } else {
-            stepHero(0, dy > 0 ? 1 : -1);
-          }
+          if (absX > absY) stepHero(dx > 0 ? 1 : -1, 0);
+          else stepHero(0, dy > 0 ? 1 : -1);
           return;
         }
 
@@ -1436,7 +1570,6 @@
             const row = Math.floor(((t.clientY - rect.top) / rect.height) * dim);
             const stepX = col - st.px;
             const stepY = row - st.py;
-
             if (Math.abs(stepX) + Math.abs(stepY) === 1) {
               stepHero(stepX, stepY);
             }
