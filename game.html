@@ -272,6 +272,10 @@
       display: flex;
       justify-content: center;
       position: relative;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
 
     .board-grid {
@@ -431,6 +435,34 @@
     .pad-keys .k-down { grid-column: 2; grid-row: 2; }
     .pad-keys .k-right { grid-column: 3; grid-row: 2; }
 
+    /* Tombol arah & kontrol sentuh di layar HP */
+    .pad-keys,
+    .pad-keys button,
+    .radar-action,
+    .ghost-btn,
+    .cta-emerald {
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (max-width: 800px) {
+      .pad-keys {
+        grid-template-columns: repeat(3, minmax(64px, 1fr));
+        grid-template-rows: repeat(2, 56px);
+        gap: 8px;
+        width: 100%;
+        max-width: 240px;
+        margin: 4px auto 0;
+      }
+
+      .pad-keys button {
+        font-size: 1.3rem;
+        border-radius: 14px;
+      }
+    }
+
     .toast-pill {
       position: absolute;
       top: 14px;
@@ -568,7 +600,7 @@
             <div>🔥 <span>Api (-25 Energi)</span></div>
             <div>🕳️ <span>Lubang Lumpur (-15 Energi)</span></div>
             <div>🚪 <span>Pintu Markas</span></div>
-            <div>⌨️ <span>Arrow / WASD</span></div>
+            <div>👆 <span>Geser / Tap / WASD</span></div>
           </div>
 
           <div class="pad-keys">
@@ -710,7 +742,6 @@
         footstep(lvl, diff) {
           playNote(260 * scaleForStage(lvl, diff), 0.04, 'triangle', 0, 0.04);
         },
-        // Efek suara khusus saat memakai / berada dalam Kabut Misteri
         fogPulse(lvl, diff) {
           const s = scaleForStage(lvl, diff);
           playNote(195 * s, 0.14, 'sine', 0, 0.065);
@@ -942,7 +973,6 @@
       btn.classList.toggle('fog-on', isOn);
     }
 
-    // Hanya area sekitar karakter (radius 1) atau target radar yang terlihat saat Kabut Misteri aktif
     function isCellVisible(x, y, coord) {
       if (!st.fogActive) return true;
       if (st.pinged && st.pinged.has(coord)) return true;
@@ -985,7 +1015,6 @@
         entities[`${pt.x},${pt.y}`] = { kind: 'gift', variant: i % 2 === 0 ? 'energy' : 'steps' };
       }
 
-      // 'fire' = api (-25 energi), 'mud' = lubang lumpur (-15 energi)
       for (let i = 0; i < stage.hazardsCount && ptr < freeTiles.length; i++, ptr++) {
         const pt = freeTiles[ptr];
         entities[`${pt.x},${pt.y}`] = { kind: 'hazard', variant: i % 2 === 0 ? 'fire' : 'mud', passable: true };
@@ -1349,6 +1378,72 @@
       if (key === 'arrowleft' || key === 'a') { e.preventDefault(); stepHero(-1, 0); }
       if (key === 'arrowright' || key === 'd') { e.preventDefault(); stepHero(1, 0); }
     });
+
+    // Kontrol sentuh layar HP: geser (swipe) pada papan atau tap ubin sebelah karakter
+    (() => {
+      const boardFrame = document.getElementById('boardFrame');
+      const boardGrid = document.getElementById('boardGrid');
+      if (!boardFrame || !boardGrid) return;
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchMoved = false;
+      const SWIPE_THRESHOLD = 24;
+
+      boardFrame.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length === 0) return;
+        const t = e.touches[0];
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+        touchMoved = false;
+      }, { passive: true });
+
+      boardFrame.addEventListener('touchmove', (e) => {
+        if (!e.touches || e.touches.length === 0) return;
+        const t = e.touches[0];
+        const dx = t.clientX - touchStartX;
+        const dy = t.clientY - touchStartY;
+        if (Math.hypot(dx, dy) >= 8) {
+          touchMoved = true;
+        }
+        if (e.cancelable) e.preventDefault();
+      }, { passive: false });
+
+      boardFrame.addEventListener('touchend', (e) => {
+        if (!document.getElementById('playPane').classList.contains('active')) return;
+        if (!e.changedTouches || e.changedTouches.length === 0) return;
+
+        const t = e.changedTouches[0];
+        const dx = t.clientX - touchStartX;
+        const dy = t.clientY - touchStartY;
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+
+        if (touchMoved && Math.max(absX, absY) >= SWIPE_THRESHOLD) {
+          if (absX > absY) {
+            stepHero(dx > 0 ? 1 : -1, 0);
+          } else {
+            stepHero(0, dy > 0 ? 1 : -1);
+          }
+          return;
+        }
+
+        if (!touchMoved && typeof st !== 'undefined' && st.stage) {
+          const rect = boardGrid.getBoundingClientRect();
+          const dim = st.stage.cells.length;
+          if (rect.width > 0 && rect.height > 0 && dim > 0) {
+            const col = Math.floor(((t.clientX - rect.left) / rect.width) * dim);
+            const row = Math.floor(((t.clientY - rect.top) / rect.height) * dim);
+            const stepX = col - st.px;
+            const stepY = row - st.py;
+
+            if (Math.abs(stepX) + Math.abs(stepY) === 1) {
+              stepHero(stepX, stepY);
+            }
+          }
+        }
+      }, { passive: true });
+    })();
 
     initStage(activeDiffId, activeLevelNum);
   </script>
