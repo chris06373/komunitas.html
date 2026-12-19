@@ -476,7 +476,7 @@
           <option value="zh">🇨🇳 中文 (Mandarin)</option>
         </select>
         <button class="pill-btn" id="soundBtn" type="button">🔊 Suara: ON</button>
-        <a class="pill-btn" id="directArenaLink" href="komunitasgame.html?diff=easy&level=1">Langsung ke Arena →</a>
+        <a class="pill-btn" id="directArenaLink" href="game.html?diff=easy&level=1">Langsung ke Arena →</a>
       </div>
     </header>
 
@@ -938,7 +938,7 @@
 
       document.getElementById('goGameBtn').addEventListener('click', () => {
         writeHubState();
-        const url = `komunitasgame.html?diff=${encodeURIComponent(hubState.diff)}&level=${encodeURIComponent(hubState.level)}`;
+        const url = `game.html?diff=${encodeURIComponent(hubState.diff)}&level=${encodeURIComponent(hubState.level)}`;
         window.location.href = url;
       });
 
