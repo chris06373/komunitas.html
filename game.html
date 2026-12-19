@@ -23,7 +23,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
     }
 
     body {
@@ -41,7 +41,7 @@
 
     .arena-shell {
       width: 100%;
-      max-width: 1060px;
+      max-width: 1080px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 24px;
@@ -85,7 +85,8 @@
       font-weight: 700;
     }
 
-    .ghost-btn {
+    .ghost-btn,
+    .lang-select {
       background: var(--panel);
       color: var(--ink);
       border: 1px solid var(--border);
@@ -97,7 +98,8 @@
       text-decoration: none;
     }
 
-    .ghost-btn:hover {
+    .ghost-btn:hover,
+    .lang-select:hover {
       border-color: var(--cyan);
     }
 
@@ -105,6 +107,12 @@
       border-color: var(--amber);
       color: #fde68a;
       background: rgba(245, 158, 11, 0.14);
+    }
+
+    .ghost-btn.kids-on {
+      border-color: var(--emerald);
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.15);
     }
 
     .view-pane {
@@ -405,6 +413,36 @@
       background: var(--panel-soft);
     }
 
+    .kids-box {
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+    }
+
+    .sticker-mini-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .sticker-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
+    .sticker-pill.on {
+      border-color: var(--emerald);
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+
     .key-legend {
       background: var(--panel-soft);
       border: 1px solid var(--border);
@@ -447,6 +485,7 @@
     .pad-keys button,
     .radar-action,
     .ghost-btn,
+    .lang-select,
     .cta-emerald {
       touch-action: manipulation;
       -webkit-user-select: none;
@@ -537,32 +576,38 @@
     <header class="arena-head">
       <div class="arena-title">
         <span>🗺️</span>
-        <span>Arena Labirin Komunitas</span>
+        <span id="tArenaTitle">Arena Labirin Komunitas</span>
       </div>
       <div class="head-actions">
+        <select class="lang-select" id="langSelect" aria-label="Language">
+          <option value="id">🇮🇩 ID</option>
+          <option value="en">🇺🇸 EN</option>
+          <option value="zh">🇨🇳 中文</option>
+        </select>
+        <button class="ghost-btn" id="kidsToggleBtn" type="button">🧸 Anak: OFF</button>
         <button class="ghost-btn" id="fogToggleBtn" type="button">🌫️ Kabut: OFF</button>
         <button class="ghost-btn" id="audioToggle" type="button">🔊 Suara: ON</button>
         <span class="lvl-tag" id="stageTag">Level 1</span>
-        <a class="ghost-btn" href="index.html">← Ubah Karakter</a>
+        <a class="ghost-btn" id="backStudioLink" href="komunitasindex.html">← Ubah Karakter</a>
       </div>
     </header>
 
     <section class="view-pane active" id="playPane">
       <div class="metrics-bar">
         <div class="metric-box">
-          <div class="metric-label">👥 Anggota Barisan</div>
+          <div class="metric-label" id="tMSquad">👥 Anggota Barisan</div>
           <div class="metric-val" id="mSquad">1 / 4</div>
         </div>
         <div class="metric-box">
-          <div class="metric-label">❤️ Energi Tim</div>
+          <div class="metric-label" id="tMEnergy">❤️ Energi Tim</div>
           <div class="metric-val" id="mEnergy">100%</div>
         </div>
         <div class="metric-box">
-          <div class="metric-label">🎁 Poin</div>
+          <div class="metric-label" id="tMScore">🎁 Poin</div>
           <div class="metric-val" id="mScore">0</div>
         </div>
         <div class="metric-box">
-          <div class="metric-label">👣 Sisa Langkah</div>
+          <div class="metric-label" id="tMSteps">👣 Sisa Langkah</div>
           <div class="metric-val" id="mSteps">40</div>
         </div>
       </div>
@@ -578,8 +623,9 @@
           <div class="quote-copy" id="quoteCopy">Ambil kado di labirin untuk membuka pesan motivasi acak.</div>
         </div>
         <div class="quote-actions">
+          <button class="share-quote-btn" id="speakQuoteBtn" type="button">🔈</button>
           <button class="share-quote-btn" id="shareQuoteBtn" type="button">📤 Bagikan</button>
-          <button class="close-quote-btn" id="closeQuoteBtn" type="button" title="Tutup">✕</button>
+          <button class="close-quote-btn" id="closeQuoteBtn" type="button" title="Close">✕</button>
         </div>
       </div>
 
@@ -591,7 +637,7 @@
         <div class="side-col">
           <div class="party-card">
             <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700;">
-              <span>🌱 Barisan Komunitas</span>
+              <span id="tPartyTitle">🌱 Barisan Komunitas</span>
               <span id="gateState" style="color:var(--amber);">🔒 Pintu Terkunci</span>
             </div>
             <div class="party-roster" id="partyRoster"></div>
@@ -601,14 +647,16 @@
             📡 Radar Komunitas (Siap)
           </button>
 
-          <div class="key-legend">
-            <div>🐍 <span>1 Ular (-25 Energi)</span></div>
-            <div>🛑 <span>Jalan Buntu (1 Jalur)</span></div>
-            <div>🧱 <span>Tembok (Penghalang)</span></div>
-            <div>🎁 <span>Kado + Motivasi</span></div>
-            <div>🔥 <span>Api (-25 Energi)</span></div>
-            <div>🕳️ <span>Lubang Lumpur (-15)</span></div>
+          <div class="kids-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong id="tKidsMiniTitle">🌟 Stiker & Kata Anak</strong>
+              <button class="ghost-btn" id="nextWordBtn" type="button" style="padding:3px 9px;font-size:0.7rem;">🔈 Kata</button>
+            </div>
+            <div id="kidsWordLine" style="margin-top:5px;color:#fde68a;"></div>
+            <div class="sticker-mini-row" id="stickerMiniRow"></div>
           </div>
+
+          <div class="key-legend" id="keyLegend"></div>
 
           <div class="pad-keys">
             <button class="k-up" type="button" data-dx="0" data-dy="-1">⬆️</button>
@@ -633,7 +681,7 @@
         <div class="best-badge" id="sumRecord">🏅 Rekor Level: 0 pts</div>
         <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
           <button class="cta-emerald" id="advanceBtn" type="button">Level Berikutnya →</button>
-          <a class="ghost-btn" style="padding:12px 18px; border-radius:14px;" href="index.html">Kembali ke Studio</a>
+          <a class="ghost-btn" id="backStudioSummary" style="padding:12px 18px; border-radius:14px;" href="komunitasindex.html">Kembali ke Studio</a>
         </div>
       </div>
     </section>
@@ -642,89 +690,258 @@
   <script>
     const HUB_KEY = 'komunitas_hub_state_v1';
     const SNAKE_COUNT = 1;
-    const SNAKE_DAMAGE = 25;
+    const BASE_SNAKE_DAMAGE = 25;
 
-    // Model AI ular berbeda tiap tingkatan:
-    // - easy: gerak lebih lambat, 45% kesempatan langkah acak (tidak selalu mengejar)
-    // - medium: gerak sedang, 80% mengejar dengan jarak Manhattan
-    // - hard: gerak cepat, mengejar dengan jalur terpendek BFS (100% taktis)
-    const SNAKE_AI_MODELS = {
-      easy: {
-        tickMs: 900,
-        chaseChance: 0.55,
-        mode: 'greedy',
-        label: 'Patroli Ragu'
+    const I18N = {
+      id: {
+        docTitle: 'Arena Ekspedisi — Labirin Komunitas',
+        arenaTitle: 'Arena Labirin Komunitas',
+        backStudio: '← Ubah Karakter',
+        backStudioSum: 'Kembali ke Studio',
+        fogOn: '🌫️ Kabut: ON',
+        fogOff: '🌫️ Kabut: OFF',
+        kidsOn: '🧸 Anak: ON',
+        kidsOff: '🧸 Anak: OFF',
+        soundOn: '🔊 Suara: ON',
+        soundOff: '🔇 Suara: OFF',
+        mSquad: '👥 Anggota Barisan',
+        mEnergy: '❤️ Energi Tim',
+        mScore: '🎁 Poin',
+        mSteps: '👣 Sisa Langkah',
+        partyTitle: '🌱 Barisan Komunitas',
+        gateLocked: (n) => `🔒 Kurang ${n}`,
+        gateOpen: '🔓 Pintu Terbuka!',
+        radarReady: '📡 Radar Komunitas (Siap)',
+        radarCd: (n) => `📡 Radar Komunitas (Cooldown ${n} langkah)`,
+        kidsMiniTitle: '🌟 Stiker & Kata Anak',
+        shareBtn: '📤 Bagikan',
+        restartBtn: 'Acak Ulang Level',
+        questPrefix: (lvl, txt) => `🎯 Mini Misi Lv.${lvl}: ${txt}`,
+        questDone: '✓ Tuntas (+120)',
+        questTodo: 'Belum Selesai',
+        quotePrefix: (theme) => `🎁 KADO MOTIVASI • ${theme.toUpperCase()}`,
+        diffLabels: { easy: '🌱 Mudah', medium: '🔥 Agak Sulit', hard: '⚡ Sulit' },
+        aiLabels: { easy: 'Patroli Ragu', medium: 'Pengejar Stabil', hard: 'Pemburu Taktis BFS' },
+        legend: [
+          '🐍 <span>1 Ular (-25 Energi)</span>',
+          '🛑 <span>Jalan Buntu (1 Jalur)</span>',
+          '🧱 <span>Tembok (Penghalang)</span>',
+          '🎁 <span>Kado + Motivasi</span>',
+          '🔥 <span>Api (-25 Energi)</span>',
+          '🕳️ <span>Lubang Lumpur (-15)</span>'
+        ],
+        quests: [
+          'Ajak seluruh calon anggota di level ini',
+          'Ambil minimal 2 kotak hadiah 🎁',
+          'Selesaikan tanpa terkena jebakan/ular',
+          'Aktifkan Radar Komunitas minimal 1 kali',
+          'Pertahankan energi tim minimal 80%',
+          'Kumpulkan minimal 250 poin',
+          'Capai pintu markas dengan sisa ≥ 10 langkah',
+          'Ambil minimal 3 kotak hadiah 🎁',
+          'Capai pintu markas dengan energi ≥ 90%',
+          'Ajak semua anggota, ≥ 2 hadiah, & ≤ 1 serangan'
+        ],
+        stickers: {
+          scout_kid: '🧭 Penjelajah Cilik',
+          gift_kid: '🎁 Kolektor Kado',
+          fog_kid: '🌫️ Penakluk Kabut',
+          quest_kid: '🎯 Master Misi'
+        }
       },
-      medium: {
-        tickMs: 600,
-        chaseChance: 0.85,
-        mode: 'greedy',
-        label: 'Pengejar Stabil'
+      en: {
+        docTitle: 'Expedition Arena — Community Labyrinth',
+        arenaTitle: 'Community Labyrinth Arena',
+        backStudio: '← Edit Character',
+        backStudioSum: 'Back to Studio',
+        fogOn: '🌫️ Fog: ON',
+        fogOff: '🌫️ Fog: OFF',
+        kidsOn: '🧸 Kids: ON',
+        kidsOff: '🧸 Kids: OFF',
+        soundOn: '🔊 Sound: ON',
+        soundOff: '🔇 Sound: OFF',
+        mSquad: '👥 Squad Members',
+        mEnergy: '❤️ Team Energy',
+        mScore: '🎁 Score',
+        mSteps: '👣 Steps Left',
+        partyTitle: '🌱 Community Squad',
+        gateLocked: (n) => `🔒 Need ${n} more`,
+        gateOpen: '🔓 Gate Open!',
+        radarReady: '📡 Community Radar (Ready)',
+        radarCd: (n) => `📡 Community Radar (Cooldown ${n} steps)`,
+        kidsMiniTitle: '🌟 Kids Stickers & Words',
+        shareBtn: '📤 Share',
+        restartBtn: 'Shuffle Level',
+        questPrefix: (lvl, txt) => `🎯 Mini Quest Lv.${lvl}: ${txt}`,
+        questDone: '✓ Done (+120)',
+        questTodo: 'In Progress',
+        quotePrefix: (theme) => `🎁 MOTIVATION GIFT • ${theme.toUpperCase()}`,
+        diffLabels: { easy: '🌱 Easy', medium: '🔥 Medium', hard: '⚡ Hard' },
+        aiLabels: { easy: 'Hesitant Patrol', medium: 'Steady Chaser', hard: 'BFS Tactician' },
+        legend: [
+          '🐍 <span>1 Snake (-25 Energy)</span>',
+          '🛑 <span>Dead End (1 Way)</span>',
+          '🧱 <span>Wall (Barrier)</span>',
+          '🎁 <span>Gift + Motivation</span>',
+          '🔥 <span>Fire (-25 Energy)</span>',
+          '🕳️ <span>Mud Pit (-15)</span>'
+        ],
+        quests: [
+          'Recruit every candidate in this level',
+          'Collect at least 2 gift boxes 🎁',
+          'Finish without hitting traps or snakes',
+          'Trigger Community Radar at least once',
+          'Keep team energy at 80% or higher',
+          'Score at least 250 points',
+          'Reach the gate with ≥ 10 steps left',
+          'Collect at least 3 gift boxes 🎁',
+          'Reach the gate with ≥ 90% energy',
+          'All allies, ≥ 2 gifts, & ≤ 1 hit'
+        ],
+        stickers: {
+          scout_kid: '🧭 Little Explorer',
+          gift_kid: '🎁 Gift Collector',
+          fog_kid: '🌫️ Fog Tamer',
+          quest_kid: '🎯 Quest Master'
+        }
       },
-      hard: {
-        tickMs: 420,
-        chaseChance: 1.0,
-        mode: 'bfs',
-        label: 'Pemburu Taktis BFS'
+      zh: {
+        docTitle: '探险竞技场 — 社区迷宫',
+        arenaTitle: '社区迷宫竞技场',
+        backStudio: '← 修改角色',
+        backStudioSum: '返回工作室',
+        fogOn: '🌫️ 迷雾：开',
+        fogOff: '🌫️ 迷雾：关',
+        kidsOn: '🧸 儿童：开',
+        kidsOff: '🧸 儿童：关',
+        soundOn: '🔊 音效：开',
+        soundOff: '🔇 音效：关',
+        mSquad: '👥 队伍成员',
+        mEnergy: '❤️ 团队能量',
+        mScore: '🎁 积分',
+        mSteps: '👣 剩余步数',
+        partyTitle: '🌱 社区队伍',
+        gateLocked: (n) => `🔒 还差 ${n} 人`,
+        gateOpen: '🔓 大门已开！',
+        radarReady: '📡 社区雷达（就绪）',
+        radarCd: (n) => `📡 社区雷达（冷却 ${n} 步）`,
+        kidsMiniTitle: '🌟 儿童贴纸与词汇',
+        shareBtn: '📤 分享',
+        restartBtn: '重新生成关卡',
+        questPrefix: (lvl, txt) => `🎯 第 ${lvl} 关任务：${txt}`,
+        questDone: '✓ 已完成 (+120)',
+        questTodo: '未完成',
+        quotePrefix: (theme) => `🎁 激励礼物 • ${theme.toUpperCase()}`,
+        diffLabels: { easy: '🌱 简单', medium: '🔥 中等', hard: '⚡ 困难' },
+        aiLabels: { easy: '犹豫巡逻', medium: '稳定追击', hard: 'BFS 战术猎手' },
+        legend: [
+          '🐍 <span>1 条蛇 (-25 能量)</span>',
+          '🛑 <span>死路（单向）</span>',
+          '🧱 <span>墙壁（障碍）</span>',
+          '🎁 <span>礼物 + 激励</span>',
+          '🔥 <span>火焰 (-25 能量)</span>',
+          '🕳️ <span>泥坑 (-15)</span>'
+        ],
+        quests: [
+          '招募本关所有候选成员',
+          '收集至少 2 个礼物盒 🎁',
+          '不受陷阱或蛇伤害通关',
+          '至少启动 1 次社区雷达',
+          '保持团队能量不低于 80%',
+          '获得至少 250 分',
+          '剩余 ≥ 10 步到达基地门',
+          '收集至少 3 个礼物盒 🎁',
+          '能量 ≥ 90% 到达基地门',
+          '全员招募、≥ 2 礼物、≤ 1 次受伤'
+        ],
+        stickers: {
+          scout_kid: '🧭 小探险家',
+          gift_kid: '🎁 礼物收集者',
+          fog_kid: '🌫️ 破雾者',
+          quest_kid: '🎯 任务大师'
+        }
       }
     };
 
+    const SNAKE_AI_MODELS = {
+      easy: { tickMs: 900, chaseChance: 0.55, mode: 'greedy' },
+      medium: { tickMs: 600, chaseChance: 0.85, mode: 'greedy' },
+      hard: { tickMs: 420, chaseChance: 1.0, mode: 'bfs' }
+    };
+
     const DIFF_SPECS = [
-      { id: 'easy', label: '🌱 Mudah', gridStart: 9, crewStart: 2, stepsStart: 36, hazardFactor: 0.7, braid: 0.45 },
-      { id: 'medium', label: '🔥 Agak Sulit', gridStart: 11, crewStart: 3, stepsStart: 50, hazardFactor: 1.0, braid: 0.35 },
-      { id: 'hard', label: '⚡ Sulit', gridStart: 13, crewStart: 4, stepsStart: 68, hazardFactor: 1.35, braid: 0.25 }
+      { id: 'easy', gridStart: 9, crewStart: 2, stepsStart: 36, hazardFactor: 0.7, braid: 0.45 },
+      { id: 'medium', gridStart: 11, crewStart: 3, stepsStart: 50, hazardFactor: 1.0, braid: 0.35 },
+      { id: 'hard', gridStart: 13, crewStart: 4, stepsStart: 68, hazardFactor: 1.35, braid: 0.25 }
     ];
 
     const MOTIVATION_QUOTES = [
-      { theme: 'Komitmen', text: 'Komitmen bukan soal suasana hati, melainkan keputusan yang tetap dijaga saat jalan berliku.' },
-      { theme: 'Komitmen', text: 'Satu janji kecil yang ditepati hari ini membangun kepercayaan besar bagi tim esok hari.' },
-      { theme: 'Komitmen', text: 'Fokus pada tujuan yang dipilih; hambatan boleh singgah, komitmen tetap melangkah.' },
-      { theme: 'Konsisten', text: 'Konsisten sedikit demi sedikit jauh lebih kuat daripada semangat besar yang cepat padam.' },
-      { theme: 'Konsisten', text: 'Langkah rutin yang diulang setiap hari perlahan mengubah jarak menjadi capaian nyata.' },
-      { theme: 'Konsisten', text: 'Tidak perlu sempurna sekaligus; cukup tetap hadir dan bergerak secara konsisten.' },
-      { theme: 'Belajar', text: 'Setiap tikungan baru adalah ruang belajar untuk membaca arah dengan lebih jernih.' },
-      { theme: 'Belajar', text: 'Kesalahan kecil bukan akhir langkah, melainkan catatan belajar untuk putaran berikutnya.' },
-      { theme: 'Belajar', text: 'Orang yang terus belajar selalu menemukan celah baru di tengah tantangan.' }
+      {
+        theme: { id: 'Komitmen', en: 'Commitment', zh: '承诺 (Chéngnuò)' },
+        text: {
+          id: 'Komitmen bukan soal suasana hati, melainkan keputusan yang tetap dijaga saat jalan berliku.',
+          en: 'Commitment is not about mood; it is a promise you keep when the road winds.',
+          zh: '承诺不在于一时心情，而在于弯路中依然坚守的决定。'
+        }
+      },
+      {
+        theme: { id: 'Konsisten', en: 'Consistency', zh: '坚持 (Jiānchí)' },
+        text: {
+          id: 'Konsisten sedikit demi sedikit jauh lebih kuat daripada semangat besar yang cepat padam.',
+          en: 'Small consistent steps beat bursts of enthusiasm that fade quickly.',
+          zh: '点滴坚持远胜于转瞬即逝的三分钟热度。'
+        }
+      },
+      {
+        theme: { id: 'Belajar', en: 'Learning', zh: '学习 (Xuéxí)' },
+        text: {
+          id: 'Setiap tikungan baru adalah ruang belajar untuk membaca arah dengan lebih jernih.',
+          en: 'Every new turn is a chance to learn and read the path more clearly.',
+          zh: '每一个转弯都是学习的空间，让我们更清晰地看清方向。'
+        }
+      }
+    ];
+
+    const KIDS_WORDS = [
+      { id: 'Pohon 🌳', en: 'Tree 🌳', zh: '树 (shù) 🌳' },
+      { id: 'Teman 🤝', en: 'Friend 🤝', zh: '朋友 (péngyou) 🤝' },
+      { id: 'Bintang ⭐', en: 'Star ⭐', zh: '星星 (xīngxing) ⭐' }
     ];
 
     const ALLY_POOL = [
-      { name: 'Budi', color: '#3b82f6', hair: 'short', perk: 'Logistik (+5 Lkh)', grant: (st) => { st.steps += 5; return 'Logistik: +5 langkah'; } },
-      { name: 'Siti', color: '#ec4899', hair: 'glasses', perk: 'Konselor (+15% En)', grant: (st) => { st.energy = Math.min(100, st.energy + 15); return 'Konselor: +15% energi'; } },
-      { name: 'Raka', color: '#f59e0b', hair: 'cap', perk: 'Kurator (+80 Poin)', grant: (st) => { st.score += 80; return 'Kurator: +80 poin'; } },
-      { name: 'Ayu', color: '#8b5cf6', hair: 'curly', perk: 'Radar (-2 CD)', grant: (st) => { st.cooldown = Math.max(0, st.cooldown - 2); return 'Koordinator: cooldown radar -2'; } },
-      { name: 'Dina', color: '#14b8a6', hair: 'short', perk: 'Navigator (+6 Lkh)', grant: (st) => { st.steps += 6; return 'Navigator: +6 langkah'; } },
-      { name: 'Fajar', color: '#ef4444', hair: 'glasses', perk: 'Mediator (+20% En)', grant: (st) => { st.energy = Math.min(100, st.energy + 20); return 'Mediator: +20% energi'; } }
+      { name: 'Budi', color: '#3b82f6', hair: 'short', perk: 'Logistik (+5 Lkh)', grant: (st) => { st.steps += 5; return '+5'; } },
+      { name: 'Siti', color: '#ec4899', hair: 'glasses', perk: 'Konselor (+15% En)', grant: (st) => { st.energy = Math.min(100, st.energy + 15); return '+15%'; } },
+      { name: 'Raka', color: '#f59e0b', hair: 'cap', perk: 'Kurator (+80 Poin)', grant: (st) => { st.score += 80; return '+80'; } },
+      { name: 'Ayu', color: '#8b5cf6', hair: 'curly', perk: 'Radar (-2 CD)', grant: (st) => { st.cooldown = Math.max(0, st.cooldown - 2); return '-2 CD'; } },
+      { name: 'Dina', color: '#14b8a6', hair: 'short', perk: 'Navigator (+6 Lkh)', grant: (st) => { st.steps += 6; return '+6'; } },
+      { name: 'Fajar', color: '#ef4444', hair: 'glasses', perk: 'Mediator (+20% En)', grant: (st) => { st.energy = Math.min(100, st.energy + 20); return '+20%'; } }
     ];
 
     const LEVEL_QUESTS = [
-      { text: 'Ajak seluruh calon anggota di level ini', pass: (st) => st.party.length >= st.goalParty },
-      { text: 'Ambil minimal 2 kotak hadiah 🎁', pass: (st) => st.giftsTaken >= 2 },
-      { text: 'Selesaikan tanpa terkena jebakan/ular', pass: (st) => st.hazardsHit === 0 },
-      { text: 'Aktifkan Radar Komunitas minimal 1 kali', pass: (st) => st.radarsFired >= 1 },
-      { text: 'Pertahankan energi tim minimal 80%', pass: (st) => st.energy >= 80 },
-      { text: 'Kumpulkan minimal 250 poin', pass: (st) => st.score >= 250 },
-      { text: 'Capai pintu markas dengan sisa ≥ 10 langkah', pass: (st) => st.steps >= 10 },
-      { text: 'Ambil minimal 3 kotak hadiah 🎁', pass: (st) => st.giftsTaken >= 3 },
-      { text: 'Capai pintu markas dengan energi ≥ 90%', pass: (st) => st.energy >= 90 },
-      { text: 'Ajak semua anggota, ≥ 2 hadiah, & ≤ 1 serangan', pass: (st) => st.party.length >= st.goalParty && st.giftsTaken >= 2 && st.hazardsHit <= 1 }
+      (st) => st.party.length >= st.goalParty,
+      (st) => st.giftsTaken >= 2,
+      (st) => st.hazardsHit === 0,
+      (st) => st.radarsFired >= 1,
+      (st) => st.energy >= 80,
+      (st) => st.score >= 250,
+      (st) => st.steps >= 10,
+      (st) => st.giftsTaken >= 3,
+      (st) => st.energy >= 90,
+      (st) => st.party.length >= st.goalParty && st.giftsTaken >= 2 && st.hazardsHit <= 1
     ];
 
     const SynthAudio = (() => {
       let audioCtx = null;
       let active = true;
-
       function context() {
         if (!active) return null;
         if (!audioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) audioCtx = new AC();
         }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         return audioCtx;
       }
-
       function playNote(freq, dur = 0.08, wave = 'sine', offset = 0, vol = 0.08) {
         const c = context();
         if (!c) return;
@@ -740,12 +957,9 @@
         osc.start(t0);
         osc.stop(t0 + dur + 0.01);
       }
-
       function scaleForStage(lvl, diff) {
-        const diffRatio = diff === 'easy' ? 1.0 : diff === 'medium' ? 1.06 : 1.12;
-        return (1 + (lvl - 1) * 0.025) * diffRatio;
+        return (1 + (lvl - 1) * 0.025) * (diff === 'easy' ? 1.0 : diff === 'medium' ? 1.06 : 1.12);
       }
-
       return {
         setActive(v) { active = v; },
         isActive() { return active; },
@@ -794,6 +1008,9 @@
 
     function loadSharedHub() {
       const defaults = {
+        lang: 'id',
+        kidsMode: false,
+        stickers: {},
         profile: { name: 'Nara', color: '#15803d', hair: 'short', role: 'scout' },
         diff: 'easy',
         level: 1,
@@ -807,7 +1024,8 @@
           ...defaults,
           ...(parsed || {}),
           profile: { ...defaults.profile, ...((parsed && parsed.profile) || {}) },
-          records: (parsed && parsed.records) || {}
+          records: (parsed && parsed.records) || {},
+          stickers: (parsed && parsed.stickers) || {}
         };
       } catch {
         return defaults;
@@ -821,6 +1039,35 @@
     }
 
     const hub = loadSharedHub();
+    function dict() { return I18N[hub.lang] || I18N.id; }
+
+    function speakText(text, lang) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang === 'en' ? 'en-US' : lang === 'zh' ? 'zh-CN' : 'id-ID';
+      window.speechSynthesis.speak(u);
+    }
+
+    function unlockSticker(id) {
+      if (!hub.stickers[id]) {
+        hub.stickers[id] = true;
+        saveSharedHub();
+        renderKidsStickers();
+      }
+    }
+
+    function renderKidsStickers() {
+      const d = dict();
+      const row = document.getElementById('stickerMiniRow');
+      const ids = ['scout_kid', 'gift_kid', 'fog_kid', 'quest_kid'];
+      row.innerHTML = ids.map(id =>
+        `<span class="sticker-pill ${hub.stickers[id] ? 'on' : ''}">${d.stickers[id]}</span>`
+      ).join('');
+      const w = KIDS_WORDS[(st.giftsTaken || 0) % KIDS_WORDS.length];
+      document.getElementById('kidsWordLine').textContent = `${w.id} • ${w.en} • ${w.zh}`;
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
     const paramDiff = urlParams.get('diff');
     const paramLevel = parseInt(urlParams.get('level') || '', 10);
@@ -835,6 +1082,7 @@
     let latestQuote = null;
     let lastQuoteIndex = -1;
     let snakeLoopId = null;
+    let st = {};
 
     function getSnakeModel(diffId) {
       return SNAKE_AI_MODELS[diffId] || SNAKE_AI_MODELS.easy;
@@ -850,6 +1098,7 @@
     function startSnakeLoop() {
       stopSnakeLoop();
       const model = getSnakeModel(st.stage && st.stage.diffId);
+      const tick = hub.kidsMode ? Math.round(model.tickMs * 1.35) : model.tickMs;
       snakeLoopId = setInterval(() => {
         if (!st.ended && document.getElementById('playPane').classList.contains('active')) {
           moveSnakesTowardPlayer();
@@ -858,7 +1107,7 @@
           syncMetrics();
           evaluateOutcome();
         }
-      }, model.tickMs);
+      }, tick);
     }
 
     function pickRandomQuote() {
@@ -871,18 +1120,22 @@
 
     function showQuoteNotification(quoteObj) {
       latestQuote = quoteObj;
-      document.getElementById('quoteTopic').textContent = `🎁 KADO MOTIVASI • ${quoteObj.theme.toUpperCase()}`;
-      document.getElementById('quoteCopy').textContent = `"${quoteObj.text}"`;
+      const theme = quoteObj.theme[hub.lang] || quoteObj.theme.id;
+      const text = quoteObj.text[hub.lang] || quoteObj.text.id;
+      document.getElementById('quoteTopic').textContent = dict().quotePrefix(theme);
+      document.getElementById('quoteCopy').textContent = `"${text}"`;
       document.getElementById('quoteNotif').classList.add('visible');
     }
 
     async function shareActiveQuote() {
       if (!latestQuote) return;
-      const payload = `Motivasi (${latestQuote.theme}): "${latestQuote.text}" — Labirin Komunitas`;
+      const theme = latestQuote.theme[hub.lang] || latestQuote.theme.id;
+      const text = latestQuote.text[hub.lang] || latestQuote.text.id;
+      const payload = `${theme}: "${text}" — Labirin Komunitas`;
       if (navigator.share) {
         try {
-          await navigator.share({ title: `Motivasi ${latestQuote.theme}`, text: payload });
-          popupNotice('📤 Motivasi berhasil dibagikan!', '#0284c7');
+          await navigator.share({ title: theme, text: payload });
+          popupNotice('📤 OK', '#0284c7');
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
@@ -890,9 +1143,9 @@
       }
       try {
         await navigator.clipboard.writeText(payload);
-        popupNotice('📋 Teks motivasi disalin ke clipboard!', '#059669');
+        popupNotice('📋 Copied', '#059669');
       } catch {
-        popupNotice('ℹ️ Salin manual: ' + payload, '#334155');
+        popupNotice(payload, '#334155');
       }
     }
 
@@ -906,23 +1159,13 @@
         top = `<path d="M32 26 Q50 14 68 26 Z" fill="#1e293b"/><circle cx="42" cy="38" r="6" fill="none" stroke="#0f172a" stroke-width="2.5"/><circle cx="58" cy="38" r="6" fill="none" stroke="#0f172a" stroke-width="2.5"/><line x1="48" y1="38" x2="52" y2="38" stroke="#0f172a" stroke-width="2.5"/>`;
       }
       const crown = isCaptain ? `<polygon points="42,12 46,5 50,11 54,5 58,12" fill="#facc15"/>` : '';
-      return `
-        <svg viewBox="0 0 100 110" width="100%" height="100%">
-          <path d="M26 95 C26 68, 74 68, 74 95 Z" fill="${color}" />
-          <circle cx="50" cy="38" r="19" fill="#fde68a" />
-          <circle cx="43" cy="38" r="2.3" fill="#1e293b" />
-          <circle cx="57" cy="38" r="2.3" fill="#1e293b" />
-          <path d="M44 45 Q50 51 56 45" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/>
-          ${top}${crown}
-        </svg>
-      `;
+      return `<svg viewBox="0 0 100 110" width="100%" height="100%"><path d="M26 95 C26 68, 74 68, 74 95 Z" fill="${color}" /><circle cx="50" cy="38" r="19" fill="#fde68a" /><circle cx="43" cy="38" r="2.3" fill="#1e293b" /><circle cx="57" cy="38" r="2.3" fill="#1e293b" /><path d="M44 45 Q50 51 56 45" fill="none" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/>${top}${crown}</svg>`;
     }
 
     function computeDeadEnds(cells) {
       const dim = cells.length;
       const deadEnds = new Set();
       const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
-
       for (let y = 1; y < dim - 1; y++) {
         for (let x = 1; x < dim - 1; x++) {
           if (cells[y][x] !== 0) continue;
@@ -930,9 +1173,7 @@
           for (const [dx, dy] of dirs) {
             if (cells[y + dy][x + dx] === 0) openNeighbors += 1;
           }
-          if (openNeighbors === 1) {
-            deadEnds.add(`${x},${y}`);
-          }
+          if (openNeighbors === 1) deadEnds.add(`${x},${y}`);
         }
       }
       return deadEnds;
@@ -942,7 +1183,6 @@
       const n = desiredSize % 2 === 0 ? desiredSize + 1 : desiredSize;
       const cells = Array.from({ length: n }, () => Array(n).fill(1));
       const jumps = [[0, -2], [2, 0], [0, 2], [-2, 0]];
-
       const randomize = (arr) => {
         for (let i = arr.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
@@ -950,7 +1190,6 @@
         }
         return arr;
       };
-
       const dig = (x, y) => {
         cells[y][x] = 0;
         for (const [dx, dy] of randomize([...jumps])) {
@@ -962,50 +1201,46 @@
           }
         }
       };
-
       dig(1, 1);
-
       for (let y = 1; y < n - 1; y++) {
         for (let x = 1; x < n - 1; x++) {
-          if (cells[y][x] === 1 && Math.random() < extraLoopChance) {
-            cells[y][x] = 0;
-          }
+          if (cells[y][x] === 1 && Math.random() < extraLoopChance) cells[y][x] = 0;
         }
       }
-
       const mid = Math.floor(n / 2);
       for (let i = 1; i < n - 1; i++) {
         if (Math.random() < 0.55) cells[mid][i] = 0;
         if (Math.random() < 0.55) cells[i][mid] = 0;
       }
-
       cells[1][1] = 0;
       cells[n - 2][n - 2] = 0;
-      const deadEnds = computeDeadEnds(cells);
-
-      return { cells, deadEnds, origin: { x: 1, y: 1 }, goal: { x: n - 2, y: n - 2 } };
+      return { cells, deadEnds: computeDeadEnds(cells), origin: { x: 1, y: 1 }, goal: { x: n - 2, y: n - 2 } };
     }
 
     function createStageSpec(diffId, levelNum) {
       const spec = DIFF_SPECS.find(d => d.id === diffId) || DIFF_SPECS[0];
+      const d = dict();
       const size = Math.min(19, spec.gridStart + Math.floor((levelNum - 1) / 2) * 2);
       const alliesCount = Math.min(5, spec.crewStart + Math.floor(levelNum / 4));
       const giftsCount = Math.max(3, 2 + Math.floor(levelNum / 3));
       const hazardsCount = Math.max(2, Math.round((1 + levelNum * 0.65) * spec.hazardFactor));
-      const budgetSteps = spec.stepsStart + (levelNum - 1) * 4 + (size - spec.gridStart) * 2;
-      const quest = LEVEL_QUESTS[(levelNum - 1) % LEVEL_QUESTS.length];
+      const kidsBonus = hub.kidsMode ? 14 : 0;
+      const budgetSteps = spec.stepsStart + (levelNum - 1) * 4 + (size - spec.gridStart) * 2 + kidsBonus;
+      const questIdx = (levelNum - 1) % LEVEL_QUESTS.length;
       const layout = buildOpenRandomMaze(size, spec.braid);
 
       return {
-        recordKey: `${spec.label} — Lv.${levelNum}`,
+        recordKey: `${d.diffLabels[spec.id]} — Lv.${levelNum}`,
         diffId: spec.id,
-        diffLabel: spec.label,
+        diffLabel: d.diffLabels[spec.id],
         levelNum,
         budgetSteps,
         alliesCount,
         giftsCount,
         hazardsCount,
-        quest,
+        questIdx,
+        questText: d.quests[questIdx],
+        questPass: LEVEL_QUESTS[questIdx],
         ...layout
       };
     }
@@ -1014,12 +1249,7 @@
       const farTiles = freeTiles.filter(pt => Math.abs(pt.x - startX) + Math.abs(pt.y - startY) >= 4);
       const pool = farTiles.length >= SNAKE_COUNT ? farTiles : freeTiles;
       const chosen = pool[0] || { x: startX, y: startY };
-      return [{
-        id: 1,
-        x: chosen.x,
-        y: chosen.y,
-        hitCooldown: 0
-      }];
+      return [{ id: 1, x: chosen.x, y: chosen.y, hitCooldown: 0 }];
     }
 
     function getBfsNextStep(startX, startY, targetX, targetY, cells) {
@@ -1030,24 +1260,19 @@
       const parent = Array.from({ length: dim }, () => Array(dim).fill(null));
       const queue = [{ x: startX, y: startY }];
       visited[startY][startX] = true;
-
       while (queue.length > 0) {
         const curr = queue.shift();
         if (curr.x === targetX && curr.y === targetY) break;
-
         for (const [dx, dy] of dirs) {
           const nx = curr.x + dx;
           const ny = curr.y + dy;
-          if (ny < 0 || ny >= dim || nx < 0 || nx >= dim) continue;
-          if (visited[ny][nx] || cells[ny][nx] === 1) continue;
+          if (ny < 0 || ny >= dim || nx < 0 || nx >= dim || visited[ny][nx] || cells[ny][nx] === 1) continue;
           visited[ny][nx] = true;
           parent[ny][nx] = curr;
           queue.push({ x: nx, y: ny });
         }
       }
-
       if (!visited[targetY][targetX]) return null;
-
       let step = { x: targetX, y: targetY };
       while (parent[step.y][step.x] && !(parent[step.y][step.x].x === startX && parent[step.y][step.x].y === startY)) {
         step = parent[step.y][step.x];
@@ -1062,9 +1287,7 @@
       for (const [dx, dy] of dirs) {
         const nx = x + dx;
         const ny = y + dy;
-        if (ny >= 0 && ny < dim && nx >= 0 && nx < dim && cells[ny][nx] === 0) {
-          valid.push({ x: nx, y: ny });
-        }
+        if (ny >= 0 && ny < dim && nx >= 0 && nx < dim && cells[ny][nx] === 0) valid.push({ x: nx, y: ny });
       }
       return valid;
     }
@@ -1073,33 +1296,20 @@
       const model = getSnakeModel(diffId);
       const neighbors = getValidNeighbors(snake.x, snake.y, cells);
       if (neighbors.length === 0) return null;
-
-      const shouldChase = Math.random() < model.chaseChance;
-
-      if (!shouldChase) {
-        return neighbors[Math.floor(Math.random() * neighbors.length)];
-      }
-
+      const chance = hub.kidsMode ? model.chaseChance * 0.65 : model.chaseChance;
+      if (Math.random() >= chance) return neighbors[Math.floor(Math.random() * neighbors.length)];
       if (model.mode === 'bfs') {
         const bfsStep = getBfsNextStep(snake.x, snake.y, targetX, targetY, cells);
         if (bfsStep) return bfsStep;
       }
-
-      // Greedy Manhattan untuk mode easy/medium
       const currentDist = Math.abs(targetX - snake.x) + Math.abs(targetY - snake.y);
       let bestMove = neighbors[0];
       let bestScore = Infinity;
-
       for (const n of neighbors) {
         const nextDist = Math.abs(targetX - n.x) + Math.abs(targetY - n.y);
-        const jitter = Math.random() * 0.4;
-        const score = (nextDist < currentDist ? nextDist - 1.2 : nextDist + 1.2) + jitter;
-        if (score < bestScore) {
-          bestScore = score;
-          bestMove = n;
-        }
+        const score = (nextDist < currentDist ? nextDist - 1.2 : nextDist + 1.2) + Math.random() * 0.4;
+        if (score < bestScore) { bestScore = score; bestMove = n; }
       }
-
       return bestMove;
     }
 
@@ -1107,57 +1317,72 @@
       if (st.ended || snake.hitCooldown > 0) return;
       snake.hitCooldown = 2;
       st.hazardsHit += 1;
-      st.energy = Math.max(0, st.energy - SNAKE_DAMAGE);
+      const dmg = hub.kidsMode ? Math.max(5, Math.round(BASE_SNAKE_DAMAGE * 0.4)) : BASE_SNAKE_DAMAGE;
+      st.energy = Math.max(0, st.energy - dmg);
       SynthAudio.hazard(st.stage.levelNum, st.stage.diffId);
-      popupNotice(`🐍 Ketemu Ular! -${SNAKE_DAMAGE} Energi`, '#dc2626');
-      document.getElementById('eventLog').textContent =
-        `Ular menyerang! Energi berkurang ${SNAKE_DAMAGE} poin.`;
+      popupNotice(`🐍 -${dmg}`, '#dc2626');
     }
 
     function moveSnakesTowardPlayer() {
       if (st.ended || !Array.isArray(st.snakes) || st.snakes.length === 0) return;
       const snake = st.snakes[0];
       if (snake.hitCooldown > 0) snake.hitCooldown -= 1;
-
-      if (snake.x === st.px && snake.y === st.py) {
-        applySnakeDamage(snake);
-        return;
-      }
-
+      if (snake.x === st.px && snake.y === st.py) { applySnakeDamage(snake); return; }
       const next = getNextSnakeMoveByModel(snake, st.px, st.py, st.stage.cells, st.stage.diffId);
-      if (next) {
-        snake.x = next.x;
-        snake.y = next.y;
-      }
-
-      if (snake.x === st.px && snake.y === st.py) {
-        applySnakeDamage(snake);
-      }
+      if (next) { snake.x = next.x; snake.y = next.y; }
+      if (snake.x === st.px && snake.y === st.py) applySnakeDamage(snake);
     }
-
-    let st = {};
 
     function setViewPane(id) {
       document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
       document.getElementById(id).classList.add('active');
-      if (id === 'playPane' && st && !st.ended) {
-        startSnakeLoop();
-      } else {
-        stopSnakeLoop();
-      }
+      if (id === 'playPane' && st && !st.ended) startSnakeLoop();
+      else stopSnakeLoop();
+    }
+
+    function syncKidsButton() {
+      const btn = document.getElementById('kidsToggleBtn');
+      const on = Boolean(hub.kidsMode);
+      btn.textContent = on ? dict().kidsOn : dict().kidsOff;
+      btn.classList.toggle('kids-on', on);
     }
 
     function syncFogButton() {
       const btn = document.getElementById('fogToggleBtn');
-      const isOn = Boolean(st.fogActive);
-      btn.textContent = isOn ? '🌫️ Kabut: ON' : '🌫️ Kabut: OFF';
-      btn.classList.toggle('fog-on', isOn);
+      const on = Boolean(st.fogActive);
+      btn.textContent = on ? dict().fogOn : dict().fogOff;
+      btn.classList.toggle('fog-on', on);
+    }
+
+    function applyStaticLocale() {
+      const d = dict();
+      document.documentElement.lang = hub.lang === 'zh' ? 'zh-CN' : hub.lang;
+      document.title = d.docTitle;
+      document.getElementById('tArenaTitle').textContent = d.arenaTitle;
+      document.getElementById('backStudioLink').textContent = d.backStudio;
+      document.getElementById('backStudioSummary').textContent = d.backStudioSum;
+      document.getElementById('tMSquad').textContent = d.mSquad;
+      document.getElementById('tMEnergy').textContent = d.mEnergy;
+      document.getElementById('tMScore').textContent = d.mScore;
+      document.getElementById('tMSteps').textContent = d.mSteps;
+      document.getElementById('tPartyTitle').textContent = d.partyTitle;
+      document.getElementById('tKidsMiniTitle').textContent = d.kidsMiniTitle;
+      document.getElementById('shareQuoteBtn').textContent = d.shareBtn;
+      document.getElementById('restartBtn').textContent = d.restartBtn;
+      document.getElementById('keyLegend').innerHTML = d.legend.map(x => `<div>${x}</div>`).join('');
+      const audioBtn = document.getElementById('audioToggle');
+      audioBtn.textContent = SynthAudio.isActive() ? d.soundOn : d.soundOff;
+      syncKidsButton();
+      syncFogButton();
+      syncRadarButton();
+      renderKidsStickers();
     }
 
     function isCellVisible(x, y, coord) {
       if (!st.fogActive) return true;
       if (st.pinged && st.pinged.has(coord)) return true;
-      return Math.abs(x - st.px) <= 1 && Math.abs(y - st.py) <= 1;
+      const radius = hub.kidsMode ? 2 : 1;
+      return Math.abs(x - st.px) <= radius && Math.abs(y - st.py) <= radius;
     }
 
     function initStage(diffId, levelNum) {
@@ -1171,32 +1396,25 @@
       const stage = createStageSpec(diffId, levelNum);
       const dim = stage.cells.length;
       const freeTiles = [];
-
       for (let y = 0; y < dim; y++) {
         for (let x = 0; x < dim; x++) {
           const isStart = x === stage.origin.x && y === stage.origin.y;
           const isGoal = x === stage.goal.x && y === stage.goal.y;
-          if (stage.cells[y][x] === 0 && !isStart && !isGoal) {
-            freeTiles.push({ x, y });
-          }
+          if (stage.cells[y][x] === 0 && !isStart && !isGoal) freeTiles.push({ x, y });
         }
       }
       freeTiles.sort(() => Math.random() - 0.5);
 
       const entities = {};
       let ptr = 0;
-
       for (let i = 0; i < stage.alliesCount && ptr < freeTiles.length; i++, ptr++) {
         const pt = freeTiles[ptr];
-        const ally = ALLY_POOL[(i + levelNum - 1) % ALLY_POOL.length];
-        entities[`${pt.x},${pt.y}`] = { kind: 'ally', ally };
+        entities[`${pt.x},${pt.y}`] = { kind: 'ally', ally: ALLY_POOL[(i + levelNum - 1) % ALLY_POOL.length] };
       }
-
       for (let i = 0; i < stage.giftsCount && ptr < freeTiles.length; i++, ptr++) {
         const pt = freeTiles[ptr];
         entities[`${pt.x},${pt.y}`] = { kind: 'gift', variant: i % 2 === 0 ? 'energy' : 'steps' };
       }
-
       for (let i = 0; i < stage.hazardsCount && ptr < freeTiles.length; i++, ptr++) {
         const pt = freeTiles[ptr];
         entities[`${pt.x},${pt.y}`] = { kind: 'hazard', variant: i % 2 === 0 ? 'fire' : 'mud', passable: true };
@@ -1215,13 +1433,7 @@
         score: 0,
         entities,
         snakes,
-        party: [{
-          name: leader.name,
-          color: leader.color,
-          hair: leader.hair,
-          perk: 'Pemimpin',
-          isCaptain: true
-        }],
+        party: [{ name: leader.name, color: leader.color, hair: leader.hair, perk: 'Leader', isCaptain: true }],
         goalParty: stage.alliesCount + 1,
         fogActive: Boolean(hub.fog),
         cooldown: 0,
@@ -1233,13 +1445,12 @@
         ended: false
       };
 
-      syncFogButton();
+      document.getElementById('langSelect').value = hub.lang || 'id';
       document.getElementById('quoteNotif').classList.remove('visible');
       document.getElementById('stageTag').textContent = `${stage.diffLabel} • Lv.${levelNum} (${dim}×${dim})`;
-      document.getElementById('eventLog').textContent =
-        `Model ular: ${model.label} (${model.tickMs}ms, -${SNAKE_DAMAGE} energi).`;
+      document.getElementById('eventLog').textContent = `${dict().aiLabels[stage.diffId]} (${model.tickMs}ms)`;
+      applyStaticLocale();
       syncQuest();
-      syncRadarButton();
       drawBoard();
       drawParty();
       syncMetrics();
@@ -1247,28 +1458,30 @@
     }
 
     function syncQuest() {
-      const q = st.stage.quest;
-      const met = q.pass(st);
+      const d = dict();
+      const met = st.stage.questPass(st);
       if (met && !st.questDone) {
         st.questDone = true;
         st.score += 120;
+        unlockSticker('quest_kid');
         SynthAudio.questClear(st.stage.levelNum, st.stage.diffId);
-        popupNotice('🎯 Mini Misi Selesai! +120 Poin', '#059669');
+        popupNotice('🎯 +120', '#059669');
       }
-      document.getElementById('questDesc').textContent = `🎯 Mini Misi Lv.${st.stage.levelNum}: ${q.text}`;
+      document.getElementById('questDesc').textContent = d.questPrefix(st.stage.levelNum, d.quests[st.stage.questIdx]);
       const badge = document.getElementById('questBadge');
-      badge.textContent = st.questDone ? '✓ Tuntas (+120)' : 'Belum Selesai';
+      badge.textContent = st.questDone ? d.questDone : d.questTodo;
       badge.className = 'quest-status' + (st.questDone ? ' done' : '');
     }
 
     function syncRadarButton() {
       const btn = document.getElementById('radarBtn');
+      const d = dict();
       if (st.cooldown > 0) {
         btn.disabled = true;
-        btn.textContent = `📡 Radar Komunitas (Cooldown ${st.cooldown} langkah)`;
+        btn.textContent = d.radarCd(st.cooldown);
       } else {
         btn.disabled = false;
-        btn.textContent = '📡 Radar Komunitas (Siap)';
+        btn.textContent = d.radarReady;
       }
     }
 
@@ -1279,17 +1492,13 @@
       st.steps += 3;
       st.energy = Math.min(100, st.energy + 10);
       st.pinged.clear();
-
       if (st.party.length < st.goalParty) {
-        Object.entries(st.entities).forEach(([coord, obj]) => {
-          if (obj.kind === 'ally') st.pinged.add(coord);
-        });
+        Object.entries(st.entities).forEach(([coord, obj]) => { if (obj.kind === 'ally') st.pinged.add(coord); });
       } else {
         st.pinged.add(`${st.stage.goal.x},${st.stage.goal.y}`);
       }
-
       SynthAudio.scan(st.stage.levelNum, st.stage.diffId);
-      popupNotice('📡 Radar aktif! +3 langkah & +10% energi', '#0284c7');
+      popupNotice('📡 +3 / +10%', '#0284c7');
       syncQuest();
       syncRadarButton();
       drawBoard();
@@ -1303,7 +1512,6 @@
       const dim = cells.length;
       gridEl.style.gridTemplateColumns = `repeat(${dim}, 1fr)`;
       gridEl.innerHTML = '';
-
       const unlocked = st.party.length >= st.goalParty;
       const leader = hub.profile;
 
@@ -1311,42 +1519,29 @@
         for (let x = 0; x < dim; x++) {
           const tile = document.createElement('div');
           const coord = `${x},${y}`;
-          const visible = isCellVisible(x, y, coord);
           const isWall = cells[y][x] === 1;
           const isDeadEnd = !isWall && deadEnds.has(coord);
-
           tile.className = 'tile ' + (isWall ? 'wall' : (isDeadEnd ? 'dead-end' : 'floor'));
-          if (!visible) tile.classList.add('fog');
+          if (!isCellVisible(x, y, coord)) tile.classList.add('fog');
           if (st.pinged.has(coord)) tile.classList.add('ping');
-
-          if (isWall) {
-            tile.textContent = '🧱';
-          }
-
+          if (isWall) tile.textContent = '🧱';
           if (x === st.stage.goal.x && y === st.stage.goal.y) {
             tile.classList.add(unlocked ? 'gate-open' : 'gate-locked');
             tile.textContent = unlocked ? '🚪' : '🔒';
           }
-
           const ent = st.entities[coord];
           const snakeHere = (st.snakes || []).some(s => s.x === x && s.y === y);
-
           if (!(x === st.px && y === st.py)) {
-            if (snakeHere) {
-              tile.textContent = '🐍';
-            } else if (ent) {
+            if (snakeHere) tile.textContent = '🐍';
+            else if (ent) {
               if (ent.kind === 'ally') tile.textContent = '🙋';
               else if (ent.kind === 'gift') tile.textContent = '🎁';
               else if (ent.kind === 'hazard') tile.textContent = ent.variant === 'fire' ? '🔥' : '🕳️';
-            } else if (isDeadEnd && !(x === st.stage.goal.x && y === st.stage.goal.y)) {
-              tile.textContent = '🛑';
-            }
+            } else if (isDeadEnd && !(x === st.stage.goal.x && y === st.stage.goal.y)) tile.textContent = '🛑';
           }
-
           if (x === st.px && y === st.py) {
             tile.innerHTML = `<div style="width:88%;height:88%;">${renderCharacterSvg(leader.color, leader.hair, true)}</div>`;
           }
-
           gridEl.appendChild(tile);
         }
       }
@@ -1361,13 +1556,12 @@
           <div class="perk">${m.perk}</div>
         </div>
       `).join('');
-
       const gate = document.getElementById('gateState');
       if (st.party.length >= st.goalParty) {
-        gate.textContent = '🔓 Pintu Terbuka!';
+        gate.textContent = dict().gateOpen;
         gate.style.color = '#6ee7b7';
       } else {
-        gate.textContent = `🔒 Kurang ${st.goalParty - st.party.length}`;
+        gate.textContent = dict().gateLocked(st.goalParty - st.party.length);
         gate.style.color = '#fbbf24';
       }
     }
@@ -1394,19 +1588,12 @@
       st.px = nx;
       st.py = ny;
       st.steps -= 1;
-      if (st.cooldown > 0) {
-        st.cooldown -= 1;
-        syncRadarButton();
-      }
+      if (st.cooldown > 0) { st.cooldown -= 1; syncRadarButton(); }
 
       const coord = `${nx},${ny}`;
       st.pinged.delete(coord);
       const ent = st.entities[coord];
       const role = hub.profile.role;
-
-      if (st.stage.deadEnds && st.stage.deadEnds.has(coord)) {
-        popupNotice('🛑 Jalan buntu! Segera putar balik', '#b45309');
-      }
 
       if (!ent) {
         if (st.fogActive) SynthAudio.fogPulse(st.stage.levelNum, st.stage.diffId);
@@ -1417,43 +1604,36 @@
         st.party.push({ ...ent.ally, isCaptain: false });
         st.score += 100;
         SynthAudio.recruit(st.stage.levelNum, st.stage.diffId);
-        popupNotice(`🙋 ${ent.ally.name} bergabung! (${info})`, '#059669');
-        document.getElementById('eventLog').textContent = `${ent.ally.name} bergabung dengan peran ${info}.`;
+        popupNotice(`🙋 ${ent.ally.name} (${info})`, '#059669');
         drawParty();
       } else if (ent.kind === 'gift') {
         delete st.entities[coord];
         st.giftsTaken += 1;
+        unlockSticker('gift_kid');
+        renderKidsStickers();
         const factor = role === 'cheer' ? 2 : 1;
         if (ent.variant === 'energy') {
           const addEn = 20 * factor;
           st.energy = Math.min(100, st.energy + addEn);
           st.score += 50 * factor;
-          popupNotice(`🎁 +${addEn}% Energi Tim!`, '#2563eb');
+          popupNotice(`🎁 +${addEn}%`, '#2563eb');
         } else {
           const addSt = 6 * factor;
           st.steps += addSt;
           st.score += 50 * factor;
-          popupNotice(`🎁 +${addSt} Langkah!`, '#2563eb');
+          popupNotice(`🎁 +${addSt}`, '#2563eb');
         }
         const quote = pickRandomQuote();
         showQuoteNotification(quote);
-        document.getElementById('eventLog').textContent = `Kado (${quote.theme}): "${quote.text}"`;
         SynthAudio.reward(st.stage.levelNum, st.stage.diffId);
       } else if (ent.kind === 'hazard') {
         delete st.entities[coord];
         st.hazardsHit += 1;
-        const damp = role === 'shield' ? 0.5 : 1;
-        if (ent.variant === 'fire') {
-          const dropEn = Math.round(25 * damp);
-          st.energy = Math.max(0, st.energy - dropEn);
-          popupNotice(`🔥 Kena Api! -${dropEn} Energi`, '#dc2626');
-          document.getElementById('eventLog').textContent = `Kena api (-${dropEn} energi), jalur tetap terbuka.`;
-        } else {
-          const dropEn = Math.round(15 * damp);
-          st.energy = Math.max(0, st.energy - dropEn);
-          popupNotice(`🕳️ Lubang Lumpur! -${dropEn} Energi`, '#b45309');
-          document.getElementById('eventLog').textContent = `Masuk lubang lumpur (-${dropEn} energi), jalur tetap terbuka.`;
-        }
+        const damp = (role === 'shield' ? 0.5 : 1) * (hub.kidsMode ? 0.5 : 1);
+        const base = ent.variant === 'fire' ? 25 : 15;
+        const dropEn = Math.max(3, Math.round(base * damp));
+        st.energy = Math.max(0, st.energy - dropEn);
+        popupNotice(`${ent.variant === 'fire' ? '🔥' : '🕳️'} -${dropEn}`, '#dc2626');
         SynthAudio.hazard(st.stage.levelNum, st.stage.diffId);
       }
 
@@ -1477,40 +1657,23 @@
     function evaluateOutcome() {
       const reachedGoal = st.px === st.stage.goal.x && st.py === st.stage.goal.y;
       const unlocked = st.party.length >= st.goalParty;
-
       if (reachedGoal && unlocked) {
         st.ended = true;
         stopSnakeLoop();
+        unlockSticker('scout_kid');
+        if (st.fogActive) unlockSticker('fog_kid');
         const total = st.score + st.steps * 10 + st.energy;
         const priorBest = hub.records[st.stage.recordKey] || 0;
-        if (total > priorBest) {
-          hub.records[st.stage.recordKey] = total;
-          saveSharedHub();
-        }
+        if (total > priorBest) { hub.records[st.stage.recordKey] = total; saveSharedHub(); }
         SynthAudio.victory(st.stage.levelNum, st.stage.diffId);
-        presentSummary(
-          true,
-          `🏆 ${st.stage.recordKey} Tuntas!`,
-          `Skor akhir ${total} pts. Mini misi: ${st.questDone ? 'Tuntas (+120 poin)' : 'Belum tuntas'}.`,
-          hub.records[st.stage.recordKey]
-        );
+        presentSummary(true, `🏆 ${st.stage.recordKey}`, `${total} pts`, hub.records[st.stage.recordKey]);
         return;
       }
-
-      if (reachedGoal && !unlocked) {
-        popupNotice('🔒 Ajak semua anggota dulu sebelum masuk markas!', '#d97706');
-      }
-
       if (st.energy <= 0 || st.steps <= 0) {
         st.ended = true;
         stopSnakeLoop();
         SynthAudio.defeat(st.stage.levelNum, st.stage.diffId);
-        presentSummary(
-          false,
-          st.energy <= 0 ? '💔 Energi Tim Habis' : '⏳ Sisa Langkah Habis',
-          `Coba lagi di ${st.stage.recordKey} dengan peran anggota baru dan Radar Komunitas.`,
-          hub.records[st.stage.recordKey] || 0
-        );
+        presentSummary(false, st.energy <= 0 ? '💔 0%' : '⏳ 0', st.stage.recordKey, hub.records[st.stage.recordKey] || 0);
       }
     }
 
@@ -1518,63 +1681,77 @@
       document.getElementById('sumIcon').textContent = won ? '🎉' : '🧭';
       document.getElementById('sumHeading').textContent = heading;
       document.getElementById('sumText').textContent = desc;
-      document.getElementById('sumRecord').textContent = `🏅 Rekor ${st.stage.recordKey}: ${bestPts} pts`;
-
+      document.getElementById('sumRecord').textContent = `🏅 ${bestPts} pts`;
       const advBtn = document.getElementById('advanceBtn');
       if (won && activeLevelNum < 10) {
         advBtn.style.display = 'inline-block';
-        advBtn.textContent = `Lanjut Level ${activeLevelNum + 1} →`;
+        advBtn.textContent = `Lv.${activeLevelNum + 1} →`;
         advBtn.onclick = () => initStage(activeDiffId, activeLevelNum + 1);
       } else if (!won) {
         advBtn.style.display = 'inline-block';
-        advBtn.textContent = `Ulangi Level ${activeLevelNum} ↻`;
+        advBtn.textContent = `Lv.${activeLevelNum} ↻`;
         advBtn.onclick = () => initStage(activeDiffId, activeLevelNum);
       } else {
         advBtn.style.display = 'none';
       }
-
       setTimeout(() => setViewPane('summaryPane'), 350);
     }
+
+    document.getElementById('langSelect').addEventListener('change', (e) => {
+      hub.lang = e.target.value;
+      saveSharedHub();
+      st.stage.diffLabel = dict().diffLabels[st.stage.diffId];
+      st.stage.recordKey = `${st.stage.diffLabel} — Lv.${st.stage.levelNum}`;
+      document.getElementById('stageTag').textContent = `${st.stage.diffLabel} • Lv.${st.stage.levelNum} (${st.stage.cells.length}×${st.stage.cells.length})`;
+      applyStaticLocale();
+      syncQuest();
+      drawParty();
+      if (latestQuote) showQuoteNotification(latestQuote);
+    });
+
+    document.getElementById('kidsToggleBtn').addEventListener('click', () => {
+      hub.kidsMode = !hub.kidsMode;
+      saveSharedHub();
+      syncKidsButton();
+      startSnakeLoop();
+      drawBoard();
+    });
 
     document.getElementById('fogToggleBtn').addEventListener('click', () => {
       st.fogActive = !st.fogActive;
       hub.fog = st.fogActive;
       saveSharedHub();
       syncFogButton();
-      if (st.fogActive) {
-        SynthAudio.fogPulse(st.stage.levelNum, st.stage.diffId);
-        popupNotice('🌫️ Kabut Misteri aktif! Peta sekitar tersamar', '#d97706');
-      } else {
-        popupNotice('☀️ Kabut Misteri dimatikan', '#059669');
-      }
+      if (st.fogActive) SynthAudio.fogPulse(st.stage.levelNum, st.stage.diffId);
       drawBoard();
     });
 
-    document.getElementById('shareQuoteBtn').addEventListener('click', shareActiveQuote);
-    document.getElementById('closeQuoteBtn').addEventListener('click', () => {
-      document.getElementById('quoteNotif').classList.remove('visible');
+    document.getElementById('speakQuoteBtn').addEventListener('click', () => {
+      if (!latestQuote) return;
+      speakText(latestQuote.text[hub.lang] || latestQuote.text.id, hub.lang);
     });
 
+    document.getElementById('nextWordBtn').addEventListener('click', () => {
+      const w = KIDS_WORDS[(st.giftsTaken || 0) % KIDS_WORDS.length];
+      speakText(hub.lang === 'en' ? w.en : hub.lang === 'zh' ? w.zh : w.id, hub.lang);
+    });
+
+    document.getElementById('shareQuoteBtn').addEventListener('click', shareActiveQuote);
+    document.getElementById('closeQuoteBtn').addEventListener('click', () => document.getElementById('quoteNotif').classList.remove('visible'));
     document.getElementById('radarBtn').addEventListener('click', triggerRadar);
     document.getElementById('restartBtn').addEventListener('click', () => initStage(activeDiffId, activeLevelNum));
 
     const audioBtn = document.getElementById('audioToggle');
-    const syncAudioLabel = () => {
-      audioBtn.textContent = SynthAudio.isActive() ? '🔊 Suara: ON' : '🔇 Suara: OFF';
-    };
-    syncAudioLabel();
     audioBtn.addEventListener('click', () => {
       const next = !SynthAudio.isActive();
       SynthAudio.setActive(next);
       hub.sound = next;
       saveSharedHub();
-      syncAudioLabel();
+      applyStaticLocale();
     });
 
     document.querySelectorAll('.pad-keys button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        stepHero(parseInt(btn.dataset.dx, 10), parseInt(btn.dataset.dy, 10));
-      });
+      btn.addEventListener('click', () => stepHero(parseInt(btn.dataset.dx, 10), parseInt(btn.dataset.dy, 10)));
     });
 
     window.addEventListener('keydown', (e) => {
@@ -1590,56 +1767,34 @@
       const boardFrame = document.getElementById('boardFrame');
       const boardGrid = document.getElementById('boardGrid');
       if (!boardFrame || !boardGrid) return;
-
-      let touchStartX = 0;
-      let touchStartY = 0;
-      let touchMoved = false;
-      const SWIPE_THRESHOLD = 24;
-
+      let touchStartX = 0, touchStartY = 0, touchMoved = false;
       boardFrame.addEventListener('touchstart', (e) => {
-        if (!e.touches || e.touches.length === 0) return;
-        const t = e.touches[0];
-        touchStartX = t.clientX;
-        touchStartY = t.clientY;
+        if (!e.touches || !e.touches.length) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
         touchMoved = false;
       }, { passive: true });
-
       boardFrame.addEventListener('touchmove', (e) => {
-        if (!e.touches || e.touches.length === 0) return;
-        const t = e.touches[0];
-        const dx = t.clientX - touchStartX;
-        const dy = t.clientY - touchStartY;
-        if (Math.hypot(dx, dy) >= 8) touchMoved = true;
+        if (!e.touches || !e.touches.length) return;
+        if (Math.hypot(e.touches[0].clientX - touchStartX, e.touches[0].clientY - touchStartY) >= 8) touchMoved = true;
         if (e.cancelable) e.preventDefault();
       }, { passive: false });
-
       boardFrame.addEventListener('touchend', (e) => {
-        if (!document.getElementById('playPane').classList.contains('active')) return;
-        if (!e.changedTouches || e.changedTouches.length === 0) return;
-
+        if (!document.getElementById('playPane').classList.contains('active') || !e.changedTouches || !e.changedTouches.length) return;
         const t = e.changedTouches[0];
-        const dx = t.clientX - touchStartX;
-        const dy = t.clientY - touchStartY;
-        const absX = Math.abs(dx);
-        const absY = Math.abs(dy);
-
-        if (touchMoved && Math.max(absX, absY) >= SWIPE_THRESHOLD) {
-          if (absX > absY) stepHero(dx > 0 ? 1 : -1, 0);
+        const dx = t.clientX - touchStartX, dy = t.clientY - touchStartY;
+        if (touchMoved && Math.max(Math.abs(dx), Math.abs(dy)) >= 24) {
+          if (Math.abs(dx) > Math.abs(dy)) stepHero(dx > 0 ? 1 : -1, 0);
           else stepHero(0, dy > 0 ? 1 : -1);
           return;
         }
-
-        if (!touchMoved && typeof st !== 'undefined' && st.stage) {
+        if (!touchMoved && st.stage) {
           const rect = boardGrid.getBoundingClientRect();
           const dim = st.stage.cells.length;
-          if (rect.width > 0 && rect.height > 0 && dim > 0) {
+          if (rect.width > 0 && rect.height > 0) {
             const col = Math.floor(((t.clientX - rect.left) / rect.width) * dim);
             const row = Math.floor(((t.clientY - rect.top) / rect.height) * dim);
-            const stepX = col - st.px;
-            const stepY = row - st.py;
-            if (Math.abs(stepX) + Math.abs(stepY) === 1) {
-              stepHero(stepX, stepY);
-            }
+            if (Math.abs(col - st.px) + Math.abs(row - st.py) === 1) stepHero(col - st.px, row - st.py);
           }
         }
       }, { passive: true });
