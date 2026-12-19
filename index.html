@@ -23,7 +23,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+      font-family: 'Trebuchet MS', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
     }
 
     body {
@@ -41,7 +41,7 @@
 
     .studio-shell {
       width: 100%;
-      max-width: 1040px;
+      max-width: 1080px;
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 28px;
@@ -91,14 +91,16 @@
     .topbar-controls {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
+    .lang-select,
     .pill-btn {
       border: 1px solid var(--line);
       background: #fff;
       color: var(--ink);
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 999px;
       font-size: 0.82rem;
       font-weight: 700;
@@ -107,6 +109,7 @@
       transition: 0.16s ease;
     }
 
+    .lang-select:hover,
     .pill-btn:hover {
       border-color: var(--accent);
       color: var(--accent);
@@ -114,12 +117,12 @@
 
     .main-grid {
       display: grid;
-      grid-template-columns: 340px 1fr;
+      grid-template-columns: 350px 1fr;
       gap: 28px;
       padding: 28px;
     }
 
-    @media (max-width: 840px) {
+    @media (max-width: 860px) {
       .main-grid {
         grid-template-columns: 1fr;
       }
@@ -164,8 +167,9 @@
       margin-top: 4px;
     }
 
-    .records-panel {
-      margin-top: 18px;
+    .records-panel,
+    .kids-panel {
+      margin-top: 16px;
       width: 100%;
       background: #fff;
       border: 1px solid var(--line);
@@ -196,7 +200,7 @@
     }
 
     .records-list {
-      max-height: 200px;
+      max-height: 180px;
       overflow-y: auto;
       font-size: 0.8rem;
     }
@@ -210,6 +214,57 @@
 
     .record-item:last-child {
       border-bottom: none;
+    }
+
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .sticker-chip {
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 8px;
+      font-size: 0.75rem;
+      background: #fafaf9;
+      opacity: 0.55;
+    }
+
+    .sticker-chip.unlocked {
+      border-style: solid;
+      border-color: var(--sage);
+      background: #f0fdf4;
+      opacity: 1;
+      font-weight: 700;
+    }
+
+    .vocab-card {
+      margin-top: 10px;
+      background: #fefce8;
+      border: 1px solid #fde68a;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+
+    .vocab-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .speak-mini {
+      border: 1px solid #d97706;
+      background: #fff;
+      color: #92400e;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .step-block {
@@ -362,7 +417,7 @@
       color: #fff;
     }
 
-    .fog-box {
+    .toggle-box {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -370,7 +425,7 @@
       border: 1.5px solid var(--line);
       border-radius: 16px;
       padding: 12px 16px;
-      margin-bottom: 18px;
+      margin-bottom: 12px;
       cursor: pointer;
     }
 
@@ -391,13 +446,13 @@
       background: var(--accent-hover);
     }
 
-    /* Optimasi sentuhan layar HP */
+    .lang-select,
     .pill-btn,
     .choice-chip,
     .swatch,
     .diff-option,
     .lvl-pick,
-    .fog-box,
+    .toggle-box,
     .launch-btn {
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
@@ -410,13 +465,18 @@
       <div class="brand">
         <div class="brand-mark">🧭</div>
         <div>
-          <h1>Studio Pemimpin Komunitas</h1>
-          <p>Halaman 1 dari 2 • Atur karakter, pilih level 1–10, lalu masuk arena</p>
+          <h1 id="tBrandTitle">Studio Pemimpin Komunitas</h1>
+          <p id="tBrandSub">Halaman 1 dari 2 • Atur karakter, pilih level 1–10, lalu masuk arena</p>
         </div>
       </div>
       <div class="topbar-controls">
+        <select class="lang-select" id="langSelect" aria-label="Language">
+          <option value="id">🇮🇩 Bahasa Indonesia</option>
+          <option value="en">🇺🇸 English</option>
+          <option value="zh">🇨🇳 中文 (Mandarin)</option>
+        </select>
         <button class="pill-btn" id="soundBtn" type="button">🔊 Suara: ON</button>
-        <a class="pill-btn" href="game.html?diff=easy&level=1">Langsung ke Arena →</a>
+        <a class="pill-btn" id="directArenaLink" href="komunitasgame.html?diff=easy&level=1">Langsung ke Arena →</a>
       </div>
     </header>
 
@@ -428,50 +488,74 @@
 
         <div class="records-panel">
           <div class="records-header">
-            <h2>🏅 Papan Rekor</h2>
+            <h2 id="tRecordsTitle">🏅 Papan Rekor</h2>
             <button class="reset-link" id="clearRecordsBtn" type="button">Hapus</button>
           </div>
           <div class="records-list" id="recordsList"></div>
+        </div>
+
+        <div class="kids-panel">
+          <div class="records-header">
+            <h2 id="tStickerTitle">🌟 Buku Stiker Anak</h2>
+            <span id="stickerCount" style="font-size:0.75rem;color:var(--muted);">0/4</span>
+          </div>
+          <div class="sticker-grid" id="stickerGrid"></div>
+
+          <div class="vocab-card">
+            <div class="vocab-row">
+              <strong id="tVocabLabel">📚 Kamus Mini 3 Bahasa</strong>
+              <button class="speak-mini" id="speakVocabBtn" type="button">🔈 Dengar</button>
+            </div>
+            <div id="vocabContent" style="margin-top:6px;line-height:1.4;"></div>
+          </div>
         </div>
       </aside>
 
       <section>
         <div class="step-block">
-          <div class="step-title"><span class="step-num">1</span> Nama Pemimpin</div>
+          <div class="step-title"><span class="step-num">1</span> <span id="tStep1">Nama Pemimpin</span></div>
           <input class="text-field" type="text" id="leaderName" maxlength="14" value="Nara" />
         </div>
 
         <div class="step-block">
-          <div class="step-title"><span class="step-num">2</span> Warna Seragam</div>
+          <div class="step-title"><span class="step-num">2</span> <span id="tStep2">Warna Seragam</span></div>
           <div class="flex-row" id="swatchGroup"></div>
         </div>
 
         <div class="step-block">
-          <div class="step-title"><span class="step-num">3</span> Gaya Rambut & Aksesori</div>
+          <div class="step-title"><span class="step-num">3</span> <span id="tStep3">Gaya Rambut & Aksesori</span></div>
           <div class="flex-row" id="hairGroup"></div>
         </div>
 
         <div class="step-block">
-          <div class="step-title"><span class="step-num">4</span> Peran Utama</div>
+          <div class="step-title"><span class="step-num">4</span> <span id="tStep4">Peran Utama</span></div>
           <div class="flex-row" id="roleGroup"></div>
         </div>
 
         <div class="step-block">
-          <div class="step-title"><span class="step-num">5</span> Tingkat Tantangan</div>
+          <div class="step-title"><span class="step-num">5</span> <span id="tStep5">Tingkat Tantangan</span></div>
           <div class="diff-columns" id="diffGroup"></div>
         </div>
 
         <div class="step-block">
-          <div class="step-title"><span class="step-num">6</span> Pilih Level (1 – 10)</div>
+          <div class="step-title"><span class="step-num">6</span> <span id="tStep6">Pilih Level (1 – 10)</span></div>
           <div class="level-strip" id="levelGroup"></div>
         </div>
 
-        <label class="fog-box" for="fogCheck">
+        <label class="toggle-box" for="fogCheck">
           <div>
-            <strong>🌫️ Kabut Misteri</strong>
-            <div style="font-size: 0.78rem; color: var(--muted);">Area yang belum terjamah disamarkan</div>
+            <strong id="tFogTitle">🌫️ Kabut Misteri</strong>
+            <div id="tFogDesc" style="font-size: 0.78rem; color: var(--muted);">Area yang belum terjamah disamarkan</div>
           </div>
           <input type="checkbox" id="fogCheck" style="width: 18px; height: 18px; accent-color: var(--accent);" />
+        </label>
+
+        <label class="toggle-box" for="kidsCheck">
+          <div>
+            <strong id="tKidsTitle">🧸 Mode Ramah Anak</strong>
+            <div id="tKidsDesc" style="font-size: 0.78rem; color: var(--muted);">Kerusakan ular & jebakan lebih ringan + bonus langkah</div>
+          </div>
+          <input type="checkbox" id="kidsCheck" style="width: 18px; height: 18px; accent-color: var(--sage);" />
         </label>
 
         <button class="launch-btn" id="goGameBtn" type="button">
@@ -484,26 +568,152 @@
   <script>
     const STORE_KEY = 'komunitas_hub_state_v1';
 
+    const I18N = {
+      id: {
+        docTitle: 'Labirin Komunitas',
+        brandTitle: 'Studio Pemimpin Komunitas',
+        brandSub: 'Halaman 1 dari 2 • Atur karakter, pilih level 1–10, lalu masuk arena',
+        directArena: 'Langsung ke Arena →',
+        soundOn: '🔊 Suara: ON',
+        soundOff: '🔇 Suara: OFF',
+        recordsTitle: '🏅 Papan Rekor',
+        clearBtn: 'Hapus',
+        noRecords: 'Belum ada rekor tersimpan.',
+        stickerTitle: '🌟 Buku Stiker Anak',
+        vocabLabel: '📚 Kamus Mini 3 Bahasa',
+        speakBtn: '🔈 Dengar',
+        step1: 'Nama Pemimpin',
+        step2: 'Warna Seragam',
+        step3: 'Gaya Rambut & Aksesori',
+        step4: 'Peran Utama',
+        step5: 'Tingkat Tantangan',
+        step6: 'Pilih Level (1 – 10)',
+        fogTitle: '🌫️ Kabut Misteri',
+        fogDesc: 'Area yang belum terjamah disamarkan',
+        kidsTitle: '🧸 Mode Ramah Anak',
+        kidsDesc: 'Kerusakan ular & jebakan lebih ringan + bonus langkah',
+        launchBtn: (lvl) => `Mulai Ekspedisi di Level ${lvl} 🚀`,
+        hair: { short: 'Pendek Rapi', curly: 'Keriting', cap: 'Topi', glasses: 'Kacamata' },
+        roles: {
+          scout: { label: '🧭 Penjelajah', perk: '+8 langkah awal' },
+          shield: { label: '🛡️ Pendamai', perk: 'efek jebakan -50%' },
+          cheer: { label: '✨ Penyemangat', perk: 'hadiah 2x lipat' }
+        },
+        diffs: {
+          easy: { name: '🌱 Mudah', note: 'Jalur lebih terbuka' },
+          medium: { name: '🔥 Agak Sulit', note: 'Tantangan seimbang' },
+          hard: { name: '⚡ Sulit', note: 'Labirin padat & ketat' }
+        },
+        stickers: {
+          scout_kid: '🧭 Penjelajah Cilik',
+          gift_kid: '🎁 Kolektor Kado',
+          fog_kid: '🌫️ Penakluk Kabut',
+          quest_kid: '🎯 Master Misi'
+        }
+      },
+      en: {
+        docTitle: 'Community Labyrinth',
+        brandTitle: 'Community Leader Studio',
+        brandSub: 'Page 1 of 2 • Customize your leader, pick level 1–10, and enter the arena',
+        directArena: 'Enter Arena →',
+        soundOn: '🔊 Sound: ON',
+        soundOff: '🔇 Sound: OFF',
+        recordsTitle: '🏅 Leaderboard',
+        clearBtn: 'Clear',
+        noRecords: 'No saved records yet.',
+        stickerTitle: '🌟 Kids Sticker Book',
+        vocabLabel: '📚 3-Language Mini Dictionary',
+        speakBtn: '🔈 Listen',
+        step1: 'Leader Name',
+        step2: 'Uniform Color',
+        step3: 'Hair & Accessories',
+        step4: 'Primary Role',
+        step5: 'Challenge Level',
+        step6: 'Select Level (1 – 10)',
+        fogTitle: '🌫️ Mystery Fog',
+        fogDesc: 'Unexplored areas stay concealed',
+        kidsTitle: '🧸 Kids-Friendly Mode',
+        kidsDesc: 'Softer snake & hazard damage + bonus steps',
+        launchBtn: (lvl) => `Start Expedition at Level ${lvl} 🚀`,
+        hair: { short: 'Neat Short', curly: 'Curly', cap: 'Cap', glasses: 'Glasses' },
+        roles: {
+          scout: { label: '🧭 Scout', perk: '+8 starting steps' },
+          shield: { label: '🛡️ Peacemaker', perk: 'hazard damage -50%' },
+          cheer: { label: '✨ Cheerleader', perk: '2x gift rewards' }
+        },
+        diffs: {
+          easy: { name: '🌱 Easy', note: 'More open paths' },
+          medium: { name: '🔥 Medium', note: 'Balanced challenge' },
+          hard: { name: '⚡ Hard', note: 'Dense & tight maze' }
+        },
+        stickers: {
+          scout_kid: '🧭 Little Explorer',
+          gift_kid: '🎁 Gift Collector',
+          fog_kid: '🌫️ Fog Tamer',
+          quest_kid: '🎯 Quest Master'
+        }
+      },
+      zh: {
+        docTitle: '社区迷宫',
+        brandTitle: '社区领袖工作室',
+        brandSub: '第 1/2 页 • 自定义角色，选择 1–10 关，进入竞技场',
+        directArena: '直接进入竞技场 →',
+        soundOn: '🔊 音效：开',
+        soundOff: '🔇 音效：关',
+        recordsTitle: '🏅 排行榜',
+        clearBtn: '清除',
+        noRecords: '暂无保存记录。',
+        stickerTitle: '🌟 儿童贴纸册',
+        vocabLabel: '📚 三语迷你词典',
+        speakBtn: '🔈 朗读',
+        step1: '领袖名称',
+        step2: '队服颜色',
+        step3: '发型与配饰',
+        step4: '主要职责',
+        step5: '挑战难度',
+        step6: '选择关卡 (1 – 10)',
+        fogTitle: '🌫️ 迷雾模式',
+        fogDesc: '未探索区域将保持隐藏',
+        kidsTitle: '🧸 儿童友好模式',
+        kidsDesc: '降低蛇与陷阱伤害 + 额外步数',
+        launchBtn: (lvl) => `在第 ${lvl} 关开始探险 🚀`,
+        hair: { short: '清爽短发', curly: '卷发', cap: '鸭舌帽', glasses: '眼镜' },
+        roles: {
+          scout: { label: '🧭 侦察员', perk: '初始 +8 步' },
+          shield: { label: '🛡️ 调停者', perk: '陷阱伤害 -50%' },
+          cheer: { label: '✨ 啦啦队', perk: '礼物奖励 2 倍' }
+        },
+        diffs: {
+          easy: { name: '🌱 简单', note: '路径更开阔' },
+          medium: { name: '🔥 中等', note: '平衡挑战' },
+          hard: { name: '⚡ 困难', note: '迷宫紧凑严苛' }
+        },
+        stickers: {
+          scout_kid: '🧭 小探险家',
+          gift_kid: '🎁 礼物收集者',
+          fog_kid: '🌫️ 破雾者',
+          quest_kid: '🎯 任务大师'
+        }
+      }
+    };
+
+    const MINI_VOCAB = [
+      { id: 'Komitmen', en: 'Commitment', zh: '承诺 (chéng nuò)', tts: { id: 'Komitmen', en: 'Commitment', zh: '承诺' } },
+      { id: 'Persahabatan', en: 'Friendship', zh: '友谊 (yǒu yì)', tts: { id: 'Persahabatan', en: 'Friendship', zh: '友谊' } },
+      { id: 'Keberanian', en: 'Courage', zh: '勇气 (yǒng qì)', tts: { id: 'Keberanian', en: 'Courage', zh: '勇气' } }
+    ];
+
     const SHIRT_COLORS = ['#15803d', '#0369a1', '#b45309', '#be185d', '#6d28d9', '#b91c1c'];
-    const HAIR_STYLES = [
-      { id: 'short', label: 'Pendek Rapi' },
-      { id: 'curly', label: 'Keriting' },
-      { id: 'cap', label: 'Topi' },
-      { id: 'glasses', label: 'Kacamata' }
-    ];
-    const LEADER_ROLES = [
-      { id: 'scout', label: '🧭 Penjelajah', perk: '+8 langkah awal' },
-      { id: 'shield', label: '🛡️ Pendamai', perk: 'efek jebakan -50%' },
-      { id: 'cheer', label: '✨ Penyemangat', perk: 'hadiah 2x lipat' }
-    ];
-    const DIFF_LEVELS = [
-      { id: 'easy', name: '🌱 Mudah', note: 'Jalur lebih terbuka' },
-      { id: 'medium', name: '🔥 Agak Sulit', note: 'Tantangan seimbang' },
-      { id: 'hard', name: '⚡ Sulit', note: 'Labirin padat & ketat' }
-    ];
+    const HAIR_IDS = ['short', 'curly', 'cap', 'glasses'];
+    const ROLE_IDS = ['scout', 'shield', 'cheer'];
+    const DIFF_IDS = ['easy', 'medium', 'hard'];
+    const STICKER_IDS = ['scout_kid', 'gift_kid', 'fog_kid', 'quest_kid'];
 
     function readHubState() {
       const fallback = {
+        lang: 'id',
+        kidsMode: false,
+        stickers: {},
         profile: { name: 'Nara', color: SHIRT_COLORS[0], hair: 'short', role: 'scout' },
         diff: 'easy',
         level: 1,
@@ -517,7 +727,8 @@
           ...fallback,
           ...(raw || {}),
           profile: { ...fallback.profile, ...((raw && raw.profile) || {}) },
-          records: (raw && raw.records) || {}
+          records: (raw && raw.records) || {},
+          stickers: (raw && raw.stickers) || {}
         };
       } catch {
         return fallback;
@@ -531,6 +742,19 @@
     }
 
     const hubState = readHubState();
+    let vocabIdx = 0;
+
+    function t() {
+      return I18N[hubState.lang] || I18N.id;
+    }
+
+    function speakText(text, lang) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang === 'en' ? 'en-US' : lang === 'zh' ? 'zh-CN' : 'id-ID';
+      window.speechSynthesis.speak(u);
+    }
 
     function drawPortrait(color, hair, crowned = false) {
       let headgear = `<path d="M31 28 Q50 12 69 28 Z" fill="#1c1917"/>`;
@@ -554,23 +778,41 @@
       `;
     }
 
+    function syncStickersAndVocab() {
+      const dict = t();
+      const grid = document.getElementById('stickerGrid');
+      let unlockedCount = 0;
+      grid.innerHTML = STICKER_IDS.map(id => {
+        const ok = Boolean(hubState.stickers[id]);
+        if (ok) unlockedCount += 1;
+        return `<div class="sticker-chip ${ok ? 'unlocked' : ''}">${dict.stickers[id]}</div>`;
+      }).join('');
+      document.getElementById('stickerCount').textContent = `${unlockedCount}/${STICKER_IDS.length}`;
+
+      const item = MINI_VOCAB[vocabIdx % MINI_VOCAB.length];
+      document.getElementById('vocabContent').innerHTML =
+        `ID: <strong>${item.id}</strong> • EN: <strong>${item.en}</strong> • ZH: <strong>${item.zh}</strong>`;
+    }
+
     function syncPortrait() {
+      const dict = t();
       document.getElementById('avatarBox').innerHTML = drawPortrait(
         hubState.profile.color,
         hubState.profile.hair,
         true
       );
       document.getElementById('nameReadout').textContent = hubState.profile.name;
-      const rObj = LEADER_ROLES.find(r => r.id === hubState.profile.role) || LEADER_ROLES[0];
+      const rObj = dict.roles[hubState.profile.role] || dict.roles.scout;
       document.getElementById('roleReadout').textContent = `${rObj.label} • ${rObj.perk}`;
-      document.getElementById('goGameBtn').textContent = `Mulai Ekspedisi di Level ${hubState.level} 🚀`;
+      document.getElementById('goGameBtn').textContent = dict.launchBtn(hubState.level);
     }
 
     function syncRecords() {
+      const dict = t();
       const box = document.getElementById('recordsList');
       const list = Object.entries(hubState.records);
       if (!list.length) {
-        box.innerHTML = `<div style="color:var(--muted)">Belum ada rekor tersimpan.</div>`;
+        box.innerHTML = `<div style="color:var(--muted)">${dict.noRecords}</div>`;
         return;
       }
       box.innerHTML = list
@@ -580,7 +822,46 @@
         .join('');
     }
 
+    function applyLocaleTexts() {
+      const dict = t();
+      document.documentElement.lang = hubState.lang === 'zh' ? 'zh-CN' : hubState.lang;
+      document.title = dict.docTitle;
+      document.getElementById('tBrandTitle').textContent = dict.brandTitle;
+      document.getElementById('tBrandSub').textContent = dict.brandSub;
+      document.getElementById('directArenaLink').textContent = dict.directArena;
+      document.getElementById('tRecordsTitle').textContent = dict.recordsTitle;
+      document.getElementById('clearRecordsBtn').textContent = dict.clearBtn;
+      document.getElementById('tStickerTitle').textContent = dict.stickerTitle;
+      document.getElementById('tVocabLabel').textContent = dict.vocabLabel;
+      document.getElementById('speakVocabBtn').textContent = dict.speakBtn;
+      document.getElementById('tStep1').textContent = dict.step1;
+      document.getElementById('tStep2').textContent = dict.step2;
+      document.getElementById('tStep3').textContent = dict.step3;
+      document.getElementById('tStep4').textContent = dict.step4;
+      document.getElementById('tStep5').textContent = dict.step5;
+      document.getElementById('tStep6').textContent = dict.step6;
+      document.getElementById('tFogTitle').textContent = dict.fogTitle;
+      document.getElementById('tFogDesc').textContent = dict.fogDesc;
+      document.getElementById('tKidsTitle').textContent = dict.kidsTitle;
+      document.getElementById('tKidsDesc').textContent = dict.kidsDesc;
+
+      const soundBtn = document.getElementById('soundBtn');
+      soundBtn.textContent = hubState.sound ? dict.soundOn : dict.soundOff;
+    }
+
     function buildSetupPage() {
+      const langSelect = document.getElementById('langSelect');
+      langSelect.value = hubState.lang || 'id';
+      langSelect.addEventListener('change', () => {
+        hubState.lang = langSelect.value;
+        writeHubState();
+        renderDynamicGroups();
+        applyLocaleTexts();
+        syncPortrait();
+        syncRecords();
+        syncStickersAndVocab();
+      });
+
       const nameInput = document.getElementById('leaderName');
       nameInput.value = hubState.profile.name;
       nameInput.addEventListener('input', (e) => {
@@ -603,53 +884,6 @@
           writeHubState();
         };
         swatchGroup.appendChild(dot);
-      });
-
-      const hairGroup = document.getElementById('hairGroup');
-      HAIR_STYLES.forEach(item => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'choice-chip' + (item.id === hubState.profile.hair ? ' active' : '');
-        btn.textContent = item.label;
-        btn.onclick = () => {
-          hubState.profile.hair = item.id;
-          hairGroup.querySelectorAll('.choice-chip').forEach(el => el.classList.remove('active'));
-          btn.classList.add('active');
-          syncPortrait();
-          writeHubState();
-        };
-        hairGroup.appendChild(btn);
-      });
-
-      const roleGroup = document.getElementById('roleGroup');
-      LEADER_ROLES.forEach(role => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'choice-chip' + (role.id === hubState.profile.role ? ' active' : '');
-        btn.textContent = `${role.label} (${role.perk})`;
-        btn.onclick = () => {
-          hubState.profile.role = role.id;
-          roleGroup.querySelectorAll('.choice-chip').forEach(el => el.classList.remove('active'));
-          btn.classList.add('active');
-          syncPortrait();
-          writeHubState();
-        };
-        roleGroup.appendChild(btn);
-      });
-
-      const diffGroup = document.getElementById('diffGroup');
-      DIFF_LEVELS.forEach(d => {
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'diff-option' + (d.id === hubState.diff ? ' active' : '');
-        card.innerHTML = `<strong>${d.name}</strong><span>${d.note}</span>`;
-        card.onclick = () => {
-          hubState.diff = d.id;
-          diffGroup.querySelectorAll('.diff-option').forEach(el => el.classList.remove('active'));
-          card.classList.add('active');
-          writeHubState();
-        };
-        diffGroup.appendChild(card);
       });
 
       const levelGroup = document.getElementById('levelGroup');
@@ -675,14 +909,17 @@
         writeHubState();
       });
 
+      const kidsCheck = document.getElementById('kidsCheck');
+      kidsCheck.checked = Boolean(hubState.kidsMode);
+      kidsCheck.addEventListener('change', () => {
+        hubState.kidsMode = kidsCheck.checked;
+        writeHubState();
+      });
+
       const soundBtn = document.getElementById('soundBtn');
-      const refreshSoundBtn = () => {
-        soundBtn.textContent = hubState.sound ? '🔊 Suara: ON' : '🔇 Suara: OFF';
-      };
-      refreshSoundBtn();
       soundBtn.addEventListener('click', () => {
         hubState.sound = !hubState.sound;
-        refreshSoundBtn();
+        applyLocaleTexts();
         writeHubState();
       });
 
@@ -692,14 +929,80 @@
         syncRecords();
       });
 
+      document.getElementById('speakVocabBtn').addEventListener('click', () => {
+        const item = MINI_VOCAB[vocabIdx % MINI_VOCAB.length];
+        speakText(item.tts[hubState.lang] || item.tts.id, hubState.lang);
+        vocabIdx += 1;
+        syncStickersAndVocab();
+      });
+
       document.getElementById('goGameBtn').addEventListener('click', () => {
         writeHubState();
-        const url = `game.html?diff=${encodeURIComponent(hubState.diff)}&level=${encodeURIComponent(hubState.level)}`;
+        const url = `komunitasgame.html?diff=${encodeURIComponent(hubState.diff)}&level=${encodeURIComponent(hubState.level)}`;
         window.location.href = url;
       });
 
+      renderDynamicGroups();
+      applyLocaleTexts();
       syncPortrait();
       syncRecords();
+      syncStickersAndVocab();
+    }
+
+    function renderDynamicGroups() {
+      const dict = t();
+
+      const hairGroup = document.getElementById('hairGroup');
+      hairGroup.innerHTML = '';
+      HAIR_IDS.forEach(id => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-chip' + (id === hubState.profile.hair ? ' active' : '');
+        btn.textContent = dict.hair[id];
+        btn.onclick = () => {
+          hubState.profile.hair = id;
+          hairGroup.querySelectorAll('.choice-chip').forEach(el => el.classList.remove('active'));
+          btn.classList.add('active');
+          syncPortrait();
+          writeHubState();
+        };
+        hairGroup.appendChild(btn);
+      });
+
+      const roleGroup = document.getElementById('roleGroup');
+      roleGroup.innerHTML = '';
+      ROLE_IDS.forEach(id => {
+        const role = dict.roles[id];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-chip' + (id === hubState.profile.role ? ' active' : '');
+        btn.textContent = `${role.label} (${role.perk})`;
+        btn.onclick = () => {
+          hubState.profile.role = id;
+          roleGroup.querySelectorAll('.choice-chip').forEach(el => el.classList.remove('active'));
+          btn.classList.add('active');
+          syncPortrait();
+          writeHubState();
+        };
+        roleGroup.appendChild(btn);
+      });
+
+      const diffGroup = document.getElementById('diffGroup');
+      diffGroup.innerHTML = '';
+      DIFF_IDS.forEach(id => {
+        const d = dict.diffs[id];
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'diff-option' + (id === hubState.diff ? ' active' : '');
+        card.innerHTML = `<strong>${d.name}</strong><span>${d.note}</span>`;
+        card.onclick = () => {
+          hubState.diff = id;
+          diffGroup.querySelectorAll('.diff-option').forEach(el => el.classList.remove('active'));
+          card.classList.add('active');
+          writeHubState();
+        };
+        diffGroup.appendChild(card);
+      });
     }
 
     buildSetupPage();
